@@ -1,6 +1,6 @@
 # OutLaw-Item
 
-outlawstone.com（RED STONE ブラウザ版）の `item.dat` などから生成した、アイテムデータベースの静的サイトです。
+OutLawStone（outlawstone.com）の `item.dat` などから生成した、アイテムデータベースの静的サイトです。
 
 - 公開物: `index.html`（単一 HTML。CSS・JS・アイコン・バッジ画像・全データを埋め込み済み）
 - GitHub Pages では `index.html` をそのまま配信できます。
@@ -13,7 +13,7 @@ outlawstone.com（RED STONE ブラウザ版）の `item.dat` などから生成�
 ├─ tools/
 │   ├─ rsoutlow_item_pipeline.py   一括生成ツール（Python）
 │   └─ item_viewer_template.html   出力 HTML のテンプレート
-├─ data/                           入力データ（outlawstone 由来）
+├─ data/                           入力データ（OutLawStone 由来）
 │   ├─ item.dat                    /data/scenario/red%20stone/item.dat
 │   ├─ textdata.dat                /data/textdata.dat
 │   ├─ iconitem.smi                /data/misc/iconitem.smi
