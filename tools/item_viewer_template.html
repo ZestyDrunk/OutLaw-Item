@@ -1134,13 +1134,13 @@ function initEvents() {
     state.opView = "table";
     document.getElementById("btnOpsTable").classList.add("active");
     document.getElementById("btnOpsName").classList.remove("active");
-    state.opPage = 1; renderOps();
+    renderOps();
   });
   document.getElementById("btnOpsName").addEventListener("click", () => {
     state.opView = "name";
     document.getElementById("btnOpsTable").classList.remove("active");
     document.getElementById("btnOpsName").classList.add("active");
-    state.opPage = 1; renderOps();
+    renderOps();
   });
   document.getElementById("opPageSize").addEventListener("change", e => { state.opPageSize = Number(e.target.value); state.opPage = 1; renderOps(); });
   document.getElementById("btnOpsCopy").addEventListener("click", e => {
