@@ -543,7 +543,9 @@ const TYPE_GROUPS = [
 ];
 const JOB_LIST = ["剣士","戦士","ウィザード","ウルフマン","ビショップ","天使","シーフ","武道家","ランサー","アーチャー","ビーストテイマー","サマナー","プリンセス","リトルウィッチ","ネクロマンサー","悪魔","霊術師","闘士","光奏師"];
 const QUICK_FILTERS = [
-  { id: "shura", label: "朱洛星", note: "朱洛星シリーズ（14件）を表示" }
+  { id: "shura",  label: "朱洛星", note: "朱洛星シリーズ（14件）を表示", test: it => it.shura },
+  { id: "unique", label: "ユニーク", note: "ユニークオプションを持つDXではない装備アイテムを表示", test: it => it.tl === 1 && it.br !== 4 },
+  { id: "dxu",    label: "DXU", note: "ユニークかつDXのアイテムを表示", test: it => it.tl === 1 && it.br === 4 }
 ];
 
 /* ============================================================
@@ -832,7 +834,8 @@ function buildLimitLegend() {
   }).join("");
 }
 function buildQuickButtons() {
-  const counts = { shura: ITEMS.filter(it => it.shura).length };
+  const counts = {};
+  QUICK_FILTERS.forEach(q => { counts[q.id] = ITEMS.filter(q.test).length; });
   const box = document.getElementById("quickButtons");
   box.innerHTML = QUICK_FILTERS.map(q =>
     `<button type="button" class="quick-btn${state.quick === q.id ? " active" : ""}" data-quick="${q.id}" title="${escapeHtml(q.note)}">${escapeHtml(q.label)}<span class="cnt">${counts[q.id] || 0}</span></button>`
@@ -852,7 +855,10 @@ function applyItemFilters(resetPage) {
   const jobIdx = state.job === "" ? null : Number(state.job);
   const typeNum = state.type === "" ? null : Number(state.type);
   filtered = ITEMS.filter(it => {
-    if (state.quick === "shura" && !it.shura) return false;
+    if (state.quick) {
+      const q = QUICK_FILTERS.find(x => x.id === state.quick);
+      if (q && !q.test(it)) return false;
+    }
     if (q && !it._search.includes(q)) return false;
     if (typeNum !== null && it.type !== typeNum) return false;
     if (jobIdx !== null) {
