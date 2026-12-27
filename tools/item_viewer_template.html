@@ -78,7 +78,6 @@ button,input,select{font-family:inherit}
 .feature-head h2{margin:3px 0 5px; font-size:23px; color:#ffe6a8; letter-spacing:.03em}
 .feature-lead{margin:0; color:#9ba7ba; font-size:12.5px}
 .feature-date{margin:6px 0 0; color:#8d99ad; font-size:11px; line-height:1.7}
-.feature-date code{color:#c6d3e6; background:#0b1017; border:1px solid #263246; padding:0 5px; border-radius:3px; font-size:10.5px}
 .feature-disclaimer{color:#b99b55}
 .feature-body{padding:16px 24px 24px; display:flex; flex-direction:column; gap:12px}
 .feature-section{
@@ -1005,8 +1004,7 @@ function openFeatureModal() {
   const fd = document.getElementById("featureDate");
   if (fd && !fd.dataset.ready) {
     const written = (META.generatedAt || "").slice(0, 10);
-    const rev = (META.itemDatRevision || "").slice(0, 12);
-    fd.innerHTML = `記載日: ${escapeHtml(written)} ／ データRevision: <code>${escapeHtml(rev)}</code>（item.dat 更新日: ${escapeHtml(META.itemDatModified || "-")}）<br><span class="feature-disclaimer">※ この時点での情報のため、今後の更新で変更があるかもしれません。</span>`;
+    fd.innerHTML = `記載日: ${escapeHtml(written)} ／ データ更新日: ${escapeHtml(META.itemDatModified || "-")}<br><span class="feature-disclaimer">※ この時点での情報のため、今後の更新で変更があるかもしれません。</span>`;
     fd.dataset.ready = "1";
   }
   featureModal.hidden = false;
