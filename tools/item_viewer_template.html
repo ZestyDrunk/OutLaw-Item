@@ -53,6 +53,64 @@ button,input,select{font-family:inherit}
   color:#ffe6a8; background:#131a25; border-color:#3c4962;
   box-shadow:inset 0 -2px 0 var(--accent), 0 -4px 14px rgba(0,0,0,.25);
 }
+.feature-tab-btn{
+  background:linear-gradient(180deg,#2a2210 0%,#17120a 100%); border:1px solid #7a6728; border-bottom:0;
+  color:#ffe6a8; padding:9px 22px 8px; font-size:14px; font-weight:700; border-radius:9px 9px 0 0;
+  cursor:pointer; position:relative; top:1px; margin-left:8px; letter-spacing:.06em;
+  box-shadow:inset 0 0 0 1px rgba(255,230,168,.08);
+}
+.feature-tab-btn:hover{background:linear-gradient(180deg,#3a2f15 0%,#1d160b 100%); color:#fff3cf}
+.feature-tab-btn:focus-visible{outline:1px solid var(--accent); outline-offset:2px}
+
+/* ===== Feature popup ===== */
+#featureModal{z-index:900}
+#featureModal .feature-panel{
+  max-width:1060px; width:100%; max-height:90vh; overflow:auto; padding:0;
+  background:linear-gradient(180deg,#0e141f 0%,#080b11 100%); border:1px solid #3d4963; border-radius:12px;
+  box-shadow:0 24px 70px rgba(0,0,0,.78); scrollbar-width:thin; scrollbar-color:#3a4660 transparent;
+}
+.feature-head{
+  padding:20px 24px 14px; border-bottom:1px solid #222c3c;
+  background:radial-gradient(650px 180px at 18% 0%, rgba(226,185,95,.14), transparent 70%);
+}
+.feature-kicker{font-size:10.5px; letter-spacing:.26em; color:#b99b55; font-weight:700}
+.feature-head h2{margin:3px 0 5px; font-size:23px; color:#ffe6a8; letter-spacing:.03em}
+.feature-lead{margin:0; color:#9ba7ba; font-size:12.5px}
+.feature-body{padding:16px 24px 24px; display:flex; flex-direction:column; gap:12px}
+.feature-section{
+  background:linear-gradient(180deg,#111824 0%,#0c1119 100%); border:1px solid #273246;
+  border-radius:10px; padding:13px 16px 12px;
+}
+.feature-section h3{
+  margin:0 0 6px; font-size:15px; color:#ffe1a1; display:flex; align-items:center; gap:8px;
+  letter-spacing:.02em;
+}
+.feature-section h3 .fnum{
+  display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:21px;
+  padding:0 5px; border-radius:6px; background:#2a2210; border:1px solid #7a6728; color:#ffe6a8;
+  font-size:11px; font-weight:700;
+}
+.feature-section p{margin:4px 0; color:#dfe5ee; font-size:13px; line-height:1.75}
+.feature-section ul{margin:5px 0 0; padding-left:1.25em; color:#dfe5ee; font-size:13px; line-height:1.75}
+.feature-section li{margin:1px 0}
+.feature-section li strong{color:#fff3cf}
+.feature-note{font-size:11.5px; color:#8d99ad; margin-top:6px; line-height:1.6}
+#featureModal .feature-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; padding:8px 8px 10px; align-items:start}
+.feature-tip{font-size:11px; color:#8d99ad; margin-top:8px}
+#featureModal .feature-cards .item-card{cursor:default}
+.fx-changed{
+  background:linear-gradient(90deg, rgba(240,196,84,.52) 0%, rgba(240,196,84,.24) 70%, rgba(240,196,84,.08) 100%);
+  box-shadow:inset 4px 0 0 #ffd36b; border-radius:2px;
+  color:#fff8e4; font-weight:700;
+  margin-left:-5px; padding-left:7px; padding-right:2px;
+}
+@media (max-width:900px){
+  .feature-tab-btn{flex:1; padding:9px 12px 8px; margin-left:4px}
+  .feature-body{padding:12px 10px 16px}
+  .feature-head{padding:16px 14px 12px}
+  #featureModal .feature-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; padding:6px 4px 8px}
+}
+
 .header-counts{margin-left:auto; padding-bottom:10px; font-size:11.5px; color:var(--muted); white-space:nowrap}
 .header-counts strong{color:#f0dcae; font-size:13px}
 
@@ -337,6 +395,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
   <nav class="main-tabs" role="tablist" aria-label="メインタブ">
     <button class="main-tab-btn active" data-tab="item" type="button" role="tab">アイテム</button>
     <button class="main-tab-btn" data-tab="ops" type="button" role="tab">オプション</button>
+    <button class="feature-tab-btn" id="btnFeatures" type="button">特徴</button>
   </nav>
   <div class="header-counts" id="headerCounts"></div>
 </header>
@@ -514,6 +573,67 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
   <div class="modal-panel" role="dialog" aria-modal="true" aria-label="アイテム詳細">
     <button type="button" class="modal-close" data-close="1" aria-label="閉じる">×</button>
     <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="featureModal" class="modal feature-modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel feature-panel" role="dialog" aria-modal="true" aria-label="OutLawStone の特徴">
+    <button type="button" class="modal-close" data-close="1" aria-label="閉じる">×</button>
+    <div class="feature-head">
+      <div class="feature-kicker">OUTLAWSTONE</div>
+      <h2>OutLawStone の特徴</h2>
+      <p class="feature-lead">アイテムデータから見える OutLawStone のおおまかな特徴です。</p>
+    </div>
+    <div class="feature-body">
+      <section class="feature-section">
+        <h3><span class="fnum">1</span>要求レベルの撤廃</h3>
+        <p>データ上ほぼ全件0（ゲーム内ではLv1扱い）。一部の使用不可にした消費アイテムのみ要求Lv5000。</p>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">2</span>要求能力値の撤廃</h3>
+        <p>力・敏捷・健康・知恵・知識・カリスマ・幸運の要求値が全件0。</p>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">3</span>回復・消費アイテムの無効化</h3>
+        <ul>
+          <li>ポーション類などのHP/CP回復アイテムは使えない設定（回復値0、要求Lv5000など）。</li>
+          <li>キャンディー・ケーキ・霊薬なども効果0または効果削除。</li>
+          <li>心臓類のCP維持時間は0秒／0分、または効果自体が削除。</li>
+        </ul>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">4</span>スタック上限の変更</h3>
+        <ul>
+          <li>スタック可能武器類（矢・ダート・手裏剣・ボトル・弾丸・爆弾など）はすべてスタック不可へ。</li>
+          <li>ポーション類もスタック不可へ。</li>
+          <li>通行用ポータルクリスタルのみ 1 → 255。</li>
+        </ul>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">5</span>DXUの一部が超強化</h3>
+        <p>「ユニーク（U）＋DX」のDXU装備の一部は、基本効果やユニークオプションが大幅に強化されています。以下はその例です。</p>
+        <div id="featureCards" class="card-grid feature-cards"></div>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">6</span>職業制限の緩和</h3>
+        <ul>
+          <li><strong>肩刺青 110件</strong>: ビーストテイマー／サマナー → 戦士・シーフ・武道家を追加</li>
+          <li><strong>闘士武器 71件</strong>: 闘士／ネクロマンサー → 武道家を追加</li>
+          <li><strong>クロー系 16件</strong>: ウルフマン／武道家 → 他15職を追加</li>
+          <li><strong>鋼鉄拳 1件</strong>: 武道家のみ → 16職を追加</li>
+        </ul>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">7</span>価格変更</h3>
+        <p>上昇 408件 ／ 下降 60件</p>
+        <p class="feature-note">※ 販売価格上限が不明なため、意味があるかは不明です。</p>
+      </section>
+      <section class="feature-section">
+        <h3><span class="fnum">8</span>朱洛星</h3>
+        <p>データは存在するが、現時点での入手経路は不明。</p>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -763,17 +883,20 @@ function badgesInlineHtml(it) {
 /* ============================================================
    詳細（ゲーム内ツールチップ風）
    ============================================================ */
-function sectionHtml(title, lines) {
+function sectionHtml(title, lines, changes) {
   if (!lines || !lines.length) return "";
   return `<div class="tl-section"><div class="tl-title">&lt;${title}&gt;</div>` +
     lines.map(l => {
       const t = String(l);
       const cls = /^- /.test(t) ? "tl-line" : "tl-line resume";
+      if (Array.isArray(changes) && changes.includes(t)) {
+        return `<div class="${cls} fx-changed">${escapeHtml(t)}</div>`;
+      }
       return `<div class="${cls}">${escapeHtml(t)}</div>`;
     }).join("") + `</div>`;
 }
-function tooltipSectionsHtml(it) {
-  return `${sectionHtml("基本情報", it.basic)}${sectionHtml("要求能力値", it.req)}${sectionHtml("着用可能な職業", it.jobsLines)}${sectionHtml("補足情報", it.supp)}`;
+function tooltipSectionsHtml(it, changes) {
+  return `${sectionHtml("基本情報", it.basic, changes)}${sectionHtml("要求能力値", it.req)}${sectionHtml("着用可能な職業", it.jobsLines)}${sectionHtml("補足情報", it.supp)}`;
 }
 function tooltipFrameHtml(it) {
   return `<div class="tooltip-frame">${tooltipSectionsHtml(it)}</div>`;
@@ -795,7 +918,7 @@ function rowHtml(it) {
     <td class="cell-num">${it.dropLv}</td>
   </tr>`;
 }
-function cardHtml(it) {
+function cardHtml(it, changes) {
   return `<article class="item-card" tabindex="0" data-id="${it.id}">
     <div class="card-head">
       ${iconHtml(it, true)}
@@ -810,7 +933,7 @@ function cardHtml(it) {
         ${badgesLineHtml(it)}
       </div>
     </div>
-    <div class="card-sections">${tooltipSectionsHtml(it)}</div>
+    <div class="card-sections">${tooltipSectionsHtml(it, changes)}</div>
   </article>`;
 }
 
@@ -819,6 +942,7 @@ function cardHtml(it) {
    ============================================================ */
 const modal = document.getElementById("itemModal");
 const modalBody = document.getElementById("modalBody");
+const featureModal = document.getElementById("featureModal");
 let lastFocus = null;
 function openModal(it) {
   lastFocus = document.activeElement;
@@ -850,14 +974,46 @@ function openModal(it) {
 function closeModal() {
   if (modal.hidden) return;
   modal.hidden = true;
-  document.body.style.overflow = "";
+  document.body.style.overflow = featureModal.hidden ? "" : "hidden";
   if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
 }
 modal.addEventListener("click", e => {
   if (e.target.closest("[data-close]")) closeModal();
 });
+
+/* 特徴ポップアップ */
+const FEATURE_CARD_IDS = [2459, 2545, 2546, 2531, 2488, 2448];
+const FEATURE_HIGHLIGHTS = {
+  2459: ["- 知識 +5/レベル 2"],
+  2545: ["- 力 +5/レベル 1", "- 知識 +5/レベル 1", "- スキルレベル +6"],
+  2546: ["- 運 +2/レベル 1", "- 敏捷 +2/レベル 3", "- スキルレベル +3", "- 火属性抵抗 +90％", "- 大地属性抵抗 +90％", "- ダメージ +100％"],
+  2531: ["- 防御力 +50", "- 移動速度 +250％", "- ブロッキング速度 +200％", "- 決定打抵抗 +100％"],
+  2488: ["- 運固定 1", "- 呪い系抵抗 +100％", "- すべての能力値 +1000", "- スキルレベル +3"],
+  2448: ["- HP回復 +(1000/10秒)", "- スキルレベル +4", "- 力 +1/レベル 1"]
+};
+function openFeatureModal() {
+  const box = document.getElementById("featureCards");
+  if (box && !box.dataset.ready) {
+    box.innerHTML = FEATURE_CARD_IDS.map(id => itemById[id] ? cardHtml(itemById[id], FEATURE_HIGHLIGHTS[id] || null) : "").join("");
+    box.dataset.ready = "1";
+  }
+  featureModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  featureModal.querySelector(".modal-close").focus();
+}
+function closeFeatureModal() {
+  if (featureModal.hidden) return;
+  featureModal.hidden = true;
+  if (modal.hidden) document.body.style.overflow = "";
+}
+document.getElementById("btnFeatures").addEventListener("click", openFeatureModal);
+featureModal.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeFeatureModal();
+});
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeModal();
+  if (e.key !== "Escape") return;
+  if (!modal.hidden) closeModal();
+  else if (!featureModal.hidden) closeFeatureModal();
 });
 
 /* ============================================================
