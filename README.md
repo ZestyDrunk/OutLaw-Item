@@ -72,6 +72,10 @@ python tools\rsoutlow_item_pipeline.py --debug-json
   - 判定はゲームクライアントの表示仕様に準拠
   - 例外アイテム（`+344` = 1、80件。ジュディアのネックレス等）は全バッジ非表示
 
+## クレジット
+
+- Site icon: “locked-chest” by [Lorc, game-icons.net](https://game-icons.net/1x1/lorc/locked-chest.html), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured.
+
 ## 実装メモ
 
 - アイテムレコードは 426 バイト固定長 × 4,832 件。`+76` 以降に種別・価格・要求値・効果/OP・期限・フラグ類を格納。
