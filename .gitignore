@@ -1,0 +1,12 @@
+# 生成時のデバッグ出力（公開不要）
+debug/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / エディタ
+Thumbs.db
+.DS_Store
+*.log

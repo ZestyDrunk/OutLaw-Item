@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RED STONE (outlawstone) アイテムデータ</title>
+<style>
+:root{
+  --bg:#080a0f; --panel:#11161f; --panel-2:#161d29; --border:#2a3444; --border-soft:#1f2836;
+  --text:#e9e4d6; --muted:#8e99ab; --accent:#e2b95f; --accent-2:#62d8ff; --gold:#edcd99;
+  --tip-bg:#04060a; --tip-border:#7a6728;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Meiryo","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+  background:radial-gradient(1200px 600px at 50% -120px,#192233 0%,#0a0d14 55%,#06080c 100%) fixed;
+  color:var(--text); font-size:13px; line-height:1.5; min-height:100vh;
+}
+button,input,select{font-family:inherit}
+[hidden]{display:none !important}
+
+/* ===== Header ===== */
+.site-header{
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
+  padding:14px 22px 0; background:linear-gradient(180deg,#141b27 0%,#0d1119 100%);
+  border-bottom:1px solid #2b3546; box-shadow:0 4px 18px rgba(0,0,0,.35);
+}
+.brand{display:flex; align-items:center; gap:12px; padding-bottom:10px}
+.brand-mark{
+  width:38px; height:38px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(145deg,#2a2110,#120e07); border:1px solid #8a7333; border-radius:8px;
+  color:#ffd97a; font-size:18px; box-shadow:inset 0 0 0 2px #0a0804, 0 0 14px rgba(226,185,95,.18);
+}
+.brand h1{margin:0; font-size:19px; font-weight:700; color:#f5ecd6; letter-spacing:.03em; line-height:1.25}
+.brand h1 .thin{color:var(--accent); font-weight:600; font-size:14px; letter-spacing:.05em}
+.brand .sub{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:3px}
+.pill{
+  display:inline-block; font-size:10.5px; padding:1px 8px; border-radius:999px;
+  background:#151e2c; border:1px solid #34435c; color:#c6d4ea;
+}
+.muted{color:var(--muted)}
+.main-tabs{display:flex; gap:4px; align-self:flex-end; margin-left:8px}
+.main-tab-btn{
+  background:transparent; border:1px solid transparent; border-bottom:0; color:var(--muted);
+  padding:9px 28px 8px; font-size:14px; font-weight:700; border-radius:9px 9px 0 0; cursor:pointer;
+  position:relative; top:1px; letter-spacing:.04em;
+}
+.main-tab-btn:hover{color:var(--text); background:#18202d}
+.main-tab-btn.active{
+  color:#ffe6a8; background:#131a25; border-color:#3c4962;
+  box-shadow:inset 0 -2px 0 var(--accent), 0 -4px 14px rgba(0,0,0,.25);
+}
+.header-counts{margin-left:auto; padding-bottom:10px; font-size:11.5px; color:var(--muted); white-space:nowrap}
+.header-counts strong{color:#f0dcae; font-size:13px}
+
+main{max-width:1520px; margin:0 auto; padding:16px 20px 36px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+.card{
+  background:linear-gradient(180deg,#141a25 0%,#10151e 100%);
+  border:1px solid var(--border); border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.controls{padding:13px 14px 12px; margin-bottom:12px}
+.filter-grid{display:flex; flex-wrap:wrap; gap:8px 10px; align-items:flex-end}
+.field{display:flex; flex-direction:column; gap:4px; min-width:0}
+.field>label{font-size:11px; font-weight:700; color:var(--muted)}
+.field-wide{flex:1 1 190px; min-width:170px}
+.field-actions .seg{white-space:nowrap}
+#qType{width:132px}
+#qJob{width:118px}
+#qGender{width:108px}
+#qReq{width:74px}
+#qDrop{width:86px}
+input[type=text],input[type=number],select{
+  background:#0b1017; border:1px solid #2f3b4f; color:var(--text); border-radius:6px;
+  padding:6px 8px; font-size:13px; outline:none; min-height:31px;
+}
+input[type=number]{width:86px}
+input::placeholder{color:#5d687b}
+input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(226,185,95,.16)}
+.inline{display:flex; align-items:center; gap:6px}
+.check{display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); white-space:nowrap; cursor:pointer}
+.check input{accent-color:var(--accent)}
+.seg{display:inline-flex}
+.seg button,.seg-btn{
+  background:#0d121a; border:1px solid #2f3b4f; color:#cdd7e8; padding:6px 12px;
+  cursor:pointer; font-size:12px; white-space:nowrap;
+}
+.seg button:first-child{border-radius:6px 0 0 6px}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button+button{border-left:0}
+.seg button{border-radius:0}
+.seg-btn{border-radius:6px}
+.seg button:hover,.seg-btn:hover{border-color:#4e6387; color:#fff}
+.seg button.active{background:#2b2311; border-color:var(--accent); color:#ffe6a8; position:relative; z-index:1}
+.seg button.active+button{border-left-color:var(--accent)}
+
+.limit-legend{
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 9px; margin-top:12px;
+  padding-top:10px; border-top:1px dashed #2a3446;
+}
+.limit-legend-title{font-size:11px; font-weight:700; color:var(--muted)}
+.limit-legend-items{display:flex; flex-wrap:wrap; gap:6px}
+.lim-legend-btn{
+  display:inline-flex; align-items:center; gap:5px; background:#0e131b; border:1px solid #34415a;
+  color:#d9d3c5; border-radius:999px; padding:3px 10px; font-size:11px; cursor:pointer;
+}
+.lim-legend-btn .cnt{color:var(--muted); font-size:10px}
+.lim-legend-btn:hover{border-color:#5a7098; color:#fff}
+.lim-legend-btn.active{border-color:var(--accent); background:#2b2311; color:#ffe6a8; box-shadow:0 0 0 2px rgba(226,185,95,.18)}
+.limit-legend-note{font-size:10.5px; color:#76839a; flex:1 1 340px; line-height:1.45}
+
+.quick-section{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between;
+  margin-top:12px; padding-top:12px; border-top:1px solid #222c3b;
+}
+.quick-label{font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px}
+.quick-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.quick-buttons{display:flex; flex-wrap:wrap; gap:7px}
+.quick-btn{
+  background:#121a25; border:1px solid #3a4a64; color:#dfe7f3; border-radius:8px;
+  padding:6px 13px; font-size:12px; font-weight:600; cursor:pointer;
+}
+.quick-btn .cnt{font-size:10.5px; font-weight:400; color:var(--muted); margin-left:6px; padding:1px 6px; border-radius:999px; background:#0d131c; border:1px solid #2c3a50}
+.quick-btn:hover{border-color:#637ba6; color:#fff}
+.quick-btn.active{border-color:var(--accent); background:#2c2411; color:#ffe6a8; box-shadow:0 0 0 2px rgba(226,185,95,.2)}
+.field-view-group{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap}
+
+.stats-bar{
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:0 2px 10px;
+  font-size:12px; color:var(--muted);
+}
+.stats-bar strong{color:#f1dcae; font-size:13px}
+.filter-summary{color:#b7c4d8}
+.link-btn{
+  background:#101722; border:1px solid #33415a; color:#c6d2e6; border-radius:6px;
+  padding:3px 9px; font-size:11px; cursor:pointer;
+}
+.link-btn:hover{border-color:var(--accent); color:#ffe6a8}
+.empty{padding:26px 18px; text-align:center; color:#c2ccdc; font-size:13px; line-height:1.7}
+.empty .link-btn{margin:0 4px}
+
+/* ===== Badges ===== */
+.lim-badge,.gender-badge{
+  display:inline-flex; align-items:center; border-radius:999px; padding:1px 7px; font-size:10px;
+  line-height:1.55; font-weight:700; white-space:nowrap; border:1px solid transparent; cursor:help;
+}
+.gender-badge.g-male{background:#10243b; color:#8fd0ff; border-color:#28527e}
+.gender-badge.g-female{background:#351522; color:#ff9ec4; border-color:#6b2b47}
+.lim-badge{background:#2b1c1c; color:#ffb3a7; border-color:#5c3130}
+.lim-badge.lim-trade{background:#2b1c1c; color:#ffb3a7; border-color:#5c3130}
+.lim-badge.lim-bank{background:#2b2413; color:#ffd584; border-color:#5c4a24}
+.lim-badge.lim-expiry{background:#221f38; color:#c8b6ff; border-color:#433a6e}
+.lim-badge.lim-quest{background:#142b1c; color:#9fe6a8; border-color:#2e5a3a}
+.lim-badge.lim-nostack{background:#1c2733; color:#b6c9df; border-color:#39495f}
+.badge-line{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; min-height:0}
+
+/* ===== Icon + overlay badges ===== */
+.icon-box{display:inline-block; width:34px; height:34px; flex:0 0 34px; position:relative; vertical-align:middle}
+.icon-box.large{width:68px; height:68px; flex:0 0 68px}
+.icon-unit{
+  position:relative; display:block; width:34px; height:34px; overflow:hidden;
+  background:#04060a; box-shadow:inset 0 0 0 1px #2c3648; border-radius:2px;
+}
+.icon-box.large .icon-unit{transform:scale(2); transform-origin:top left}
+.icon-unit img{display:block; width:34px; height:34px; image-rendering:pixelated}
+.no-icon{display:block; width:34px; height:34px; background:#0c1017}
+.ibadge{position:absolute; display:block; background-repeat:no-repeat; image-rendering:pixelated; cursor:help}
+.ib-tl{left:0; top:0}
+.ib-br{left:18px; top:24px}
+/* BADGE_CSS_PLACEHOLDER */
+
+/* ===== Item list ===== */
+.table-card{padding:0; overflow:auto}
+.data-table{width:100%; border-collapse:collapse; font-size:12.5px}
+.data-table th{
+  position:sticky; top:0; z-index:1; background:#18202c; color:#cfd9ea; text-align:left;
+  padding:9px 10px; border-bottom:1px solid #35435c; font-size:11.5px; white-space:nowrap;
+}
+.data-table th.sortable{cursor:pointer; user-select:none}
+.data-table th.sortable:hover{color:#ffe6a8}
+.data-table th .arrow{font-size:10px; color:var(--accent)}
+.data-table td{padding:7px 10px; border-bottom:1px solid #1c2430; vertical-align:middle}
+.item-row{cursor:pointer}
+.item-row:hover{background:#182232}
+.item-row:focus-visible{outline:1px solid var(--accent); outline-offset:-1px}
+.col-id{width:66px}
+.col-type{width:132px}
+.col-num{width:92px}
+.name-cell{display:flex; align-items:center; gap:10px; min-width:0}
+.name-text{min-width:0}
+.item-name{font-weight:600; color:#f2ebd8; word-break:break-word}
+.name-badges{display:flex; flex-wrap:wrap; gap:4px; margin-top:3px}
+.cell-num{font-variant-numeric:tabular-nums; color:#d7deea}
+.cell-muted{color:#6f7c92}
+
+/* ===== Card view ===== */
+.card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px}
+.item-card{
+  background:linear-gradient(180deg,#0c1017 0%,#070a0f 100%);
+  border:1px solid #4d411f; border-radius:8px; padding:10px 12px 11px; cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 0 0 1px #17130a;
+  display:flex; flex-direction:column; gap:8px; content-visibility:auto; contain-intrinsic-size:auto 380px;
+}
+.item-card:hover,.item-card:focus-visible{border-color:var(--accent); outline:none; box-shadow:0 0 0 1px rgba(226,185,95,.25), 0 8px 20px rgba(0,0,0,.5)}
+.card-head{display:flex; gap:10px; align-items:flex-start}
+.card-head-text{min-width:0; flex:1}
+.card-id,.modal-id{font-size:10px; color:var(--muted); letter-spacing:.05em}
+.card-name{font-size:14px; font-weight:700; color:#ffe1a1; line-height:1.35; word-break:break-word}
+.card-sub{display:flex; flex-wrap:wrap; gap:4px 8px; margin-top:3px; font-size:10.5px; color:var(--muted); align-items:center}
+.type-chip{
+  display:inline-block; padding:1px 7px; border-radius:4px; background:#142131; border:1px solid #2e435d;
+  color:#b9dcf5; font-size:10.5px; white-space:nowrap;
+}
+.card-tip{padding:8px 10px; font-size:12px; max-height:360px; overflow:auto; scrollbar-width:thin; scrollbar-color:#3a4660 transparent}
+
+/* ===== Game tooltip frame ===== */
+.tooltip-frame{
+  background:linear-gradient(180deg,#070a0e 0%,#04060a 100%);
+  border:1px solid var(--tip-border); border-radius:4px;
+  box-shadow:inset 0 0 0 1px #271f0d, inset 0 0 0 3px #05070a, inset 0 0 0 4px rgba(122,103,40,.32);
+}
+.tl-section{padding:5px 0}
+.tl-section + .tl-section{border-top:1px solid rgba(122,103,40,.25); margin-top:3px; padding-top:6px}
+.tl-title{color:#63dfff; font-weight:700; font-size:12px; margin-bottom:2px; text-shadow:0 0 6px rgba(80,200,255,.25)}
+.tl-line{color:#efe9da; font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; padding-left:2px}
+.tl-line.resume{padding-left:2px}
+
+/* ===== Modal ===== */
+.modal{position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px}
+.modal-backdrop{position:absolute; inset:0; background:rgba(2,4,8,.8); backdrop-filter:blur(2px)}
+.modal-panel{
+  position:relative; width:100%; max-width:760px; max-height:90vh; overflow:auto;
+  background:linear-gradient(180deg,#121926 0%,#0c1119 100%); border:1px solid #3d4963; border-radius:12px;
+  box-shadow:0 24px 70px rgba(0,0,0,.75); padding:16px 18px 14px; scrollbar-width:thin; scrollbar-color:#3a4660 transparent;
+}
+.modal-close{position:absolute; right:9px; top:7px; background:none; border:0; color:#a9b4c7; font-size:25px; line-height:1; cursor:pointer; padding:2px 6px}
+.modal-close:hover{color:#ffe6a8}
+.modal-head{display:flex; gap:14px; align-items:flex-start; margin-bottom:12px; padding-right:26px}
+.modal-head-text{min-width:0; flex:1}
+.modal-name{margin:2px 0 5px; font-size:19px; color:#ffe1a1; line-height:1.3; word-break:break-word}
+.modal-meta{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--muted); align-items:center}
+.modal-tip{padding:10px 14px}
+.modal-foot{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+
+/* ===== Pagination ===== */
+.pagination{display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-top:14px}
+.pagination button{
+  min-width:32px; padding:5px 9px; background:#101722; border:1px solid #2e3b50; color:#cdd7e8;
+  border-radius:6px; cursor:pointer; font-size:12px;
+}
+.pagination button:hover{border-color:#546b96; color:#fff}
+.pagination button.active{background:#2b2311; border-color:var(--accent); color:#ffe6a8}
+.pagination button:disabled{opacity:.32; cursor:default}
+
+/* ===== Options tab ===== */
+.ops-table td.effect-cell{white-space:pre-line; color:#efe9da; line-height:1.5}
+.ops-table td.op-name{font-weight:600; color:#f2ebd8; white-space:nowrap}
+.ops-table td.op-type{color:#c8d4e8; cursor:help; text-decoration:underline dotted #58667f}
+.name-list{padding:10px 12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:2px 14px; font-size:12px}
+.name-item{display:flex; gap:7px; padding:3px 0; border-bottom:1px dashed #1d2634; min-width:0}
+.name-item .op-id{color:var(--muted); font-size:10px; min-width:34px; text-align:right; padding-top:2px}
+.name-item .op-nm{color:#f0eadb; word-break:break-word}
+
+/* ===== Footer / tooltip ===== */
+.site-footer{margin-top:26px; padding-top:14px; border-top:1px solid #1d2633; color:#6f7c92; font-size:10.5px; line-height:1.65; text-align:right}
+.site-footer code{color:#9fb1c9; background:#0d131c; padding:0 4px; border-radius:3px}
+.badge-tip{
+  position:fixed; z-index:2000; pointer-events:none; background:#05070b; border:1px solid #6e5f2e;
+  color:#f2ecd9; padding:5px 9px; border-radius:6px; font-size:11.5px; max-width:360px;
+  box-shadow:0 8px 22px rgba(0,0,0,.65); line-height:1.45;
+}
+
+@media (max-width:900px){
+  .site-header{padding:12px 14px 0}
+  .header-counts{margin-left:0; padding-bottom:8px}
+  .main-tabs{order:3; width:100%; margin-left:0}
+  .main-tab-btn{flex:1; padding:9px 10px}
+  main{padding:12px 10px 28px}
+  .card-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .data-table th,.data-table td{padding:7px 7px}
+  .col-type{width:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">◆</div>
+    <div>
+      <h1>RED STONE <span class="thin">outlawstone</span> アイテムデータ</h1>
+      <div class="sub">
+        <span class="pill" id="verItem">アイテム -</span>
+        <span class="pill" id="verOp">オプション -</span>
+        <span class="muted" id="generatedAt"></span>
+      </div>
+    </div>
+  </div>
+  <nav class="main-tabs" role="tablist" aria-label="メインタブ">
+    <button class="main-tab-btn active" data-tab="item" type="button" role="tab">アイテム</button>
+    <button class="main-tab-btn" data-tab="ops" type="button" role="tab">オプション</button>
+  </nav>
+  <div class="header-counts" id="headerCounts"></div>
+</header>
+
+<main>
+  <!-- ===================== アイテムタブ ===================== -->
+  <section id="tab-item" class="tab-panel active">
+    <div class="controls card">
+      <div class="filter-grid">
+        <div class="field field-actions">
+          <label>操作</label>
+          <div class="seg"><button id="btnReset" type="button">条件クリア</button></div>
+        </div>
+        <div class="field field-wide">
+          <label for="qFull">キーワード</label>
+          <input type="text" id="qFull" placeholder="名称・種別・効果などから検索" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="qType">種別</label>
+          <select id="qType"></select>
+        </div>
+        <div class="field">
+          <label for="qJob">職業</label>
+          <div class="inline">
+            <select id="qJob"></select>
+            <label class="check" title="全職業のアイテムも検索結果に含める"><input type="checkbox" id="qJobAll">全職業含む</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="qGender">性別</label>
+          <select id="qGender">
+            <option value="">(すべて)</option>
+            <option value="male">男性専用</option>
+            <option value="female">女性専用</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qReq">要求Lv</label>
+          <div class="inline">
+            <input type="number" id="qReq" min="0" placeholder="0">
+            <label class="check"><input type="checkbox" id="qReqMin">以上</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="qDrop">DropLv</label>
+          <input type="number" id="qDrop" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <div class="limit-legend">
+        <span class="limit-legend-title">制限バッジ</span>
+        <span class="limit-legend-items" id="limitLegendItems"></span>
+        <span class="limit-legend-note">制限のない（可能な）項目にはバッジを表示しません。バッジにカーソルを合わせると説明を表示します。クリックでそのバッジが付いたアイテムだけを表示します（再クリックで解除）。</span>
+      </div>
+
+      <div class="quick-section">
+        <div class="quick-main">
+          <div class="quick-label">クイック絞り込み</div>
+          <div class="quick-row">
+            <div class="quick-buttons" id="quickButtons"></div>
+            <span class="muted" id="quickNote"></span>
+          </div>
+        </div>
+        <div class="field-view-group">
+          <div class="field">
+            <label for="pageSize">表示数</label>
+            <select id="pageSize">
+              <option value="20">20</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="200">200</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>表示形式</label>
+            <div class="seg">
+              <button id="btnList" class="active" type="button">リスト</button>
+              <button id="btnCard" type="button">カード</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <span id="itemStats"></span>
+      <span id="filterSummary" class="filter-summary"></span>
+      <button id="btnCopyNames" class="link-btn" type="button" title="絞り込み結果の全件の名称をコピー">表示中の名称をコピー</button>
+    </div>
+
+    <div id="emptyMessage" class="empty card" hidden></div>
+
+    <div id="listView" class="card table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="sortable col-id" data-sort="id">ID <span class="arrow"></span></th>
+            <th class="sortable" data-sort="name">名称 <span class="arrow"></span></th>
+            <th class="sortable col-type" data-sort="type">種別 <span class="arrow"></span></th>
+            <th class="sortable col-num" data-sort="reqLv">要求Lv <span class="arrow"></span></th>
+            <th class="sortable col-num" data-sort="dropLv">DropLv <span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div id="cardView" class="card-grid" hidden></div>
+    <div id="pagination" class="pagination"></div>
+  </section>
+
+  <!-- ===================== オプションタブ ===================== -->
+  <section id="tab-ops" class="tab-panel">
+    <div class="controls card">
+      <div class="filter-grid">
+        <div class="field field-wide">
+          <label for="opsSearch">オプション検索</label>
+          <input type="text" id="opsSearch" placeholder="名前・効果・コードから検索" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>表示形式</label>
+          <div class="seg">
+            <button id="btnOpsTable" class="active" type="button">テーブル</button>
+            <button id="btnOpsName" type="button">名称のみ</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="opPageSize">表示数</label>
+          <select id="opPageSize">
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+          </select>
+        </div>
+        <div class="field field-actions">
+          <label>&nbsp;</label>
+          <div class="seg"><button id="btnOpsCopy" type="button">表示中の名称をコピー</button></div>
+        </div>
+      </div>
+      <div class="quick-row" style="margin-top:10px">
+        <span class="muted">ゲーム内のオプション（接頭辞）レコード 639 件の一覧です。効果テキストは textdata の OP テンプレートに値の範囲（[0] = 値1〜値2、[1] = 値3〜値4、[2] = 値5）を当てはめて生成しています。</span>
+      </div>
+    </div>
+
+    <div class="stats-bar"><span id="opsStats"></span></div>
+
+    <div id="opsTableView" class="card table-card">
+      <table class="data-table ops-table">
+        <thead>
+          <tr>
+            <th class="col-id">ID</th>
+            <th>名前</th>
+            <th>効果</th>
+            <th class="col-num">タイプ</th>
+            <th class="col-num">分類コード</th>
+            <th class="col-num">価格</th>
+          </tr>
+        </thead>
+        <tbody id="opsBody"></tbody>
+      </table>
+    </div>
+    <div id="opsNameView" class="card name-list" hidden></div>
+    <div id="opsPagination" class="pagination"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div id="footerInfo"></div>
+  <div class="muted">アイテムアイコン: outlawstone <code>data/misc/iconitem.smi</code> / アイコンバッジ: <code>data/interface/game/itemtype.sad</code></div>
+</footer>
+
+<div id="itemModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="アイテム詳細">
+    <button type="button" class="modal-close" data-close="1" aria-label="閉じる">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="badgeTip" class="badge-tip" hidden></div>
+
+<script>
+"use strict";
+const ITEMS = /* RAW_DATA_PLACEHOLDER */;
+const OPS = /* OPS_DATA_PLACEHOLDER */;
+const ICON_MAP = /* ICON_MAP_PLACEHOLDER */;
+const ICON_BASE64 = /* ICON_BASE64_PLACEHOLDER */;
+const META = /* META_PLACEHOLDER */;
+
+/* ============================================================
+   メタ定義
+   ============================================================ */
+const LIMIT_ORDER = ["trade", "bank", "expiry", "quest", "nostack"];
+const LIMIT_META = {
+  trade:   { label: "取引不可",   desc: "他のプレイヤーと取引できないアイテム" },
+  bank:    { label: "銀行不可",   desc: "銀行に預けられないアイテム" },
+  expiry:  { label: "有効期限有", desc: "有効期限のあるアイテム" },
+  quest:   { label: "クエスト",   desc: "クエスト関連のアイテム" },
+  nostack: { label: "スタック不可", desc: "スタックできない消耗品" }
+};
+const GENDER_META = {
+  male:   { label: "男性専用", desc: "男性キャラクター専用のアイテム" },
+  female: { label: "女性専用", desc: "女性キャラクター専用のアイテム" }
+};
+const EXTRA_LABELS = ["Rank10-EX", "Rank9-EX", "Rank8-EX", "Rank7-EX", "Rank6-EX", "Rank5-EX", "Rank4-EX", "Rank3-EX", "Rank2-EX", "Rank1-EX", "特級-EX", "最上-EX", "至高-EX"];
+const IBADGE_META = {
+  0:  { label: "RARE", desc: "レアアイテム" },
+  1:  { label: "UNIQUE", desc: "ユニークオプションを持つ装備アイテム" },
+  2:  { label: "SUPER", desc: "スーパーユニークアイテム" },
+  3:  { label: "QUEST", desc: "クエスト関連のアイテム" },
+  4:  { label: "DX", desc: "DXアイテム" },
+  18: { label: "SET", desc: "セットアイテム" },
+  19: { label: "ULTIMATE", desc: "ULTIMATEアイテム" }
+};
+EXTRA_LABELS.forEach((lb, i) => { IBADGE_META[5 + i] = { label: lb, desc: "EXTRAアイテム（" + lb + "）" }; });
+
+const TYPE_GROUPS = [
+  { label: "武器", types: ["片手剣","両手剣","杖","牙","棍棒","翼","短剣","弓","矢","槍","笛","スリング","ボトル","棒","鞭","クロー","槍投","鎌","闘士武器","本"] },
+  { label: "防具", types: ["帽子","冠","グローブ","手首","ベルト","足","首","指","耳","背中","鎧","職鎧"] },
+  { label: "補助装備", types: ["ブロ","十字架","腕刺青","肩刺青","盾"] },
+  { label: "その他", types: ["原石","赤POT","青POT","水薬","能力アップ","異常回復","復活系","鍵","帰還","必殺技の巻物","お菓子","霊薬","魔法液","セッティング原石","その他特殊アイテム","クエストアイテム","課金アイテム","エンチャント系","ロト系"] }
+];
+const JOB_LIST = ["剣士","戦士","ウィザード","ウルフマン","ビショップ","天使","シーフ","武道家","ランサー","アーチャー","ビーストテイマー","サマナー","プリンセス","リトルウィッチ","ネクロマンサー","悪魔","霊術師","闘士","光奏師"];
+const QUICK_FILTERS = [
+  { id: "shura", label: "朱洛星", note: "朱洛星シリーズ（14件）を表示" }
+];
+
+/* ============================================================
+   状態・ユーティリティ
+   ============================================================ */
+const state = {
+  tab: "item",
+  q: "", type: "", job: "", jobAll: false, gender: "", req: "", reqMin: false, drop: "",
+  limit: "", quick: "",
+  page: 1, pageSize: 50, view: "list", sortKey: "id", sortAsc: true,
+  opQ: "", opView: "table", opPage: 1, opPageSize: 50
+};
+const itemById = {};
+let filtered = [];
+let filteredOps = [];
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function stripColorTags(s) { return String(s).replace(/<c:\w+>|<n>/g, ""); }
+function fmtInt(n) { return Number(n).toLocaleString("ja-JP"); }
+
+/* 検索用インデックス */
+ITEMS.forEach(it => {
+  itemById[it.id] = it;
+  it._search = [it.name, it.typeName, it.basic.join(" "), it.jobsLines.join(" "), it.supp.join(" ")].join(" ").toLowerCase();
+});
+OPS.forEach(op => {
+  op._search = [op.name, op.effect, String(op.code), String(op.id), String(op.type)].join(" ").toLowerCase();
+});
+
+/* ============================================================
+   ツールチップ（data-tip）
+   ============================================================ */
+const tipEl = document.getElementById("badgeTip");
+function positionTip(e) {
+  const pad = 14;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = e.clientX + pad;
+  let y = e.clientY + pad + h;
+  if (x + w > window.innerWidth - 8) x = window.innerWidth - w - 8;
+  if (x < 8) x = 8;
+  if (e.clientY + pad + h > window.innerHeight - 8) y = e.clientY - h - pad;
+  if (y < 8) y = 8;
+  tipEl.style.left = x + "px";
+  tipEl.style.top = y + "px";
+}
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) return;
+  tipEl.textContent = el.getAttribute("data-tip");
+  tipEl.hidden = false;
+  positionTip(e);
+});
+document.addEventListener("mousemove", e => {
+  if (!tipEl.hidden) positionTip(e);
+});
+document.addEventListener("mouseout", e => {
+  const el = e.target.closest("[data-tip]");
+  if (el) tipEl.hidden = true;
+});
+window.addEventListener("scroll", () => { tipEl.hidden = true; }, true);
+
+/* ============================================================
+   画像・バッジ HTML
+   ============================================================ */
+function ibadgeTip(anim) {
+  const m = IBADGE_META[anim];
+  return m ? (m.label + " — " + m.desc) : ("アイコンバッジ " + anim);
+}
+function iconHtml(it, large) {
+  const shape = ICON_MAP[it.id];
+  const src = (shape !== undefined && shape !== null) ? ICON_BASE64[shape] : null;
+  const img = src ? `<img src="${src}" width="34" height="34" alt="">` : `<span class="no-icon"></span>`;
+  const tl = it.tl ? `<span class="ibadge ib-tl badge-a${it.tl}" data-tip="${escapeHtml(ibadgeTip(it.tl))}"></span>` : "";
+  const br = it.br ? `<span class="ibadge ib-br badge-a${it.br}" data-tip="${escapeHtml(ibadgeTip(it.br))}"></span>` : "";
+  return `<span class="icon-box${large ? " large" : ""}"><span class="icon-unit">${img}${tl}${br}</span></span>`;
+}
+function limitBadgeHtml(code) {
+  const m = LIMIT_META[code];
+  if (!m) return "";
+  return `<span class="lim-badge lim-${code}" data-tip="${escapeHtml(m.label + " — " + m.desc)}">${m.label}</span>`;
+}
+function genderBadgeHtml(it) {
+  if (!it.gender) return "";
+  const m = GENDER_META[it.gender];
+  return `<span class="gender-badge g-${it.gender}" data-tip="${escapeHtml(m.label + " — " + m.desc)}">${m.label}</span>`;
+}
+function badgesLineHtml(it) {
+  const parts = [];
+  const g = genderBadgeHtml(it);
+  if (g) parts.push(g);
+  (it.limits || []).forEach(c => { const h = limitBadgeHtml(c); if (h) parts.push(h); });
+  return parts.length ? `<div class="badge-line">${parts.join("")}</div>` : "";
+}
+function badgesInlineHtml(it) {
+  const parts = [];
+  const g = genderBadgeHtml(it);
+  if (g) parts.push(g);
+  (it.limits || []).forEach(c => { const h = limitBadgeHtml(c); if (h) parts.push(h); });
+  return parts.length ? `<span class="name-badges">${parts.join("")}</span>` : "";
+}
+
+/* ============================================================
+   詳細（ゲーム内ツールチップ風）
+   ============================================================ */
+function sectionHtml(title, lines) {
+  if (!lines || !lines.length) return "";
+  return `<div class="tl-section"><div class="tl-title">&lt;${title}&gt;</div>` +
+    lines.map(l => {
+      const t = String(l);
+      const cls = /^- /.test(t) ? "tl-line" : "tl-line resume";
+      return `<div class="${cls}">${escapeHtml(t)}</div>`;
+    }).join("") + `</div>`;
+}
+function tooltipFrameHtml(it) {
+  return `<div class="tooltip-frame">
+    ${sectionHtml("基本情報", it.basic)}
+    ${sectionHtml("要求能力値", it.req)}
+    ${sectionHtml("着用可能な職業", it.jobsLines)}
+    ${sectionHtml("補足情報", it.supp)}
+  </div>`;
+}
+function rowHtml(it) {
+  return `<tr class="item-row" tabindex="0" data-id="${it.id}">
+    <td class="cell-num">${it.id}</td>
+    <td>
+      <div class="name-cell">
+        ${iconHtml(it, false)}
+        <div class="name-text">
+          <div class="item-name">${escapeHtml(it.name)}</div>
+          ${badgesInlineHtml(it)}
+        </div>
+      </div>
+    </td>
+    <td>${escapeHtml(it.typeName)}</td>
+    <td class="cell-num">${it.reqLv ? it.reqLv : '<span class="cell-muted">-</span>'}</td>
+    <td class="cell-num">${it.dropLv}</td>
+  </tr>`;
+}
+function cardHtml(it) {
+  return `<article class="item-card" tabindex="0" data-id="${it.id}">
+    <div class="card-head">
+      ${iconHtml(it, false)}
+      <div class="card-head-text">
+        <div class="card-id">ID ${it.id}</div>
+        <div class="card-name">${escapeHtml(it.name)}</div>
+        <div class="card-sub">
+          <span class="type-chip">${escapeHtml(it.typeName)}</span>
+          <span>DropLv ${it.dropLv}</span>
+          <span>係数 ${it.dropCoef}</span>
+          ${it.reqLv ? `<span>要求Lv ${it.reqLv}</span>` : ""}
+        </div>
+      </div>
+    </div>
+    ${badgesLineHtml(it)}
+    <div class="card-tip-wrap">${tooltipFrameHtml(it).replace('class="tooltip-frame"', 'class="tooltip-frame card-tip"')}</div>
+  </article>`;
+}
+
+/* ============================================================
+   モーダル
+   ============================================================ */
+const modal = document.getElementById("itemModal");
+const modalBody = document.getElementById("modalBody");
+let lastFocus = null;
+function openModal(it) {
+  lastFocus = document.activeElement;
+  modalBody.innerHTML = `
+    <div class="modal-head">
+      ${iconHtml(it, true)}
+      <div class="modal-head-text">
+        <div class="modal-id">ID ${it.id}</div>
+        <h2 class="modal-name">${escapeHtml(it.name)}</h2>
+        <div class="modal-meta">
+          <span class="type-chip">${escapeHtml(it.typeName)}</span>
+          <span>DropLv ${it.dropLv}</span>
+          <span>ドロップ係数 ${it.dropCoef}</span>
+          ${it.reqLv ? `<span>要求Lv ${it.reqLv}</span>` : ""}
+        </div>
+        ${badgesLineHtml(it)}
+      </div>
+    </div>
+    <div class="modal-tip-wrap">${tooltipFrameHtml(it).replace('class="tooltip-frame"', 'class="tooltip-frame modal-tip"')}</div>
+    <div class="modal-foot">
+      <button type="button" class="seg-btn" id="btnModalCopy">名称をコピー</button>
+      <button type="button" class="seg-btn" data-close="1">閉じる</button>
+    </div>`;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  const copyBtn = document.getElementById("btnModalCopy");
+  if (copyBtn) copyBtn.addEventListener("click", () => copyToClipboard(it.name, copyBtn));
+  modal.querySelector(".modal-close").focus();
+}
+function closeModal() {
+  if (modal.hidden) return;
+  modal.hidden = true;
+  document.body.style.overflow = "";
+  if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+}
+modal.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+/* ============================================================
+   コピー
+   ============================================================ */
+function copyToClipboard(text, btn) {
+  const done = () => {
+    if (!btn) return;
+    const orig = btn.dataset.orig || btn.textContent;
+    btn.dataset.orig = orig;
+    btn.textContent = "コピー完了";
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  };
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (e) { alert("コピーに失敗しました"); }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+/* ============================================================
+   アイテムタブ
+   ============================================================ */
+function populateSelects() {
+  // 種別（データに存在する種別だけをグループ順に並べる）
+  const idByLabel = {};
+  ITEMS.forEach(it => { if (!(it.typeName in idByLabel)) idByLabel[it.typeName] = it.type; });
+  const sel = document.getElementById("qType");
+  sel.innerHTML = '<option value="">(すべて)</option>';
+  const added = new Set();
+  TYPE_GROUPS.forEach(group => {
+    const og = document.createElement("optgroup");
+    og.label = group.label;
+    group.types.forEach(label => {
+      if (!(label in idByLabel)) return;
+      const opt = document.createElement("option");
+      opt.value = String(idByLabel[label]);
+      opt.textContent = label;
+      og.appendChild(opt);
+      added.add(label);
+    });
+    if (og.children.length) sel.appendChild(og);
+  });
+  const rest = Object.keys(idByLabel).filter(l => !added.has(l));
+  if (rest.length) {
+    const og = document.createElement("optgroup");
+    og.label = "その他";
+    rest.forEach(label => {
+      const opt = document.createElement("option");
+      opt.value = String(idByLabel[label]);
+      opt.textContent = label;
+      og.appendChild(opt);
+    });
+    sel.appendChild(og);
+  }
+  // 職業
+  const js = document.getElementById("qJob");
+  js.innerHTML = '<option value="">(すべて)</option>';
+  JOB_LIST.forEach((name, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx);
+    opt.textContent = name;
+    js.appendChild(opt);
+  });
+}
+function buildLimitLegend() {
+  const counts = {};
+  ITEMS.forEach(it => (it.limits || []).forEach(c => { counts[c] = (counts[c] || 0) + 1; }));
+  const box = document.getElementById("limitLegendItems");
+  box.innerHTML = LIMIT_ORDER.map(code => {
+    const m = LIMIT_META[code];
+    return `<button type="button" class="lim-legend-btn lim-${code}${state.limit === code ? " active" : ""}" data-limit="${code}" data-tip="${escapeHtml(m.label + " — " + m.desc)}">${m.label} <span class="cnt">${counts[code] || 0}</span></button>`;
+  }).join("");
+}
+function buildQuickButtons() {
+  const counts = { shura: ITEMS.filter(it => it.shura).length };
+  const box = document.getElementById("quickButtons");
+  box.innerHTML = QUICK_FILTERS.map(q =>
+    `<button type="button" class="quick-btn${state.quick === q.id ? " active" : ""}" data-quick="${q.id}" title="${escapeHtml(q.note)}">${escapeHtml(q.label)}<span class="cnt">${counts[q.id] || 0}</span></button>`
+  ).join("");
+  const note = document.getElementById("quickNote");
+  if (state.quick) {
+    const q = QUICK_FILTERS.find(x => x.id === state.quick);
+    note.textContent = "「" + q.label + "」で絞り込み中（再クリックで解除）";
+  } else {
+    note.textContent = "";
+  }
+}
+function applyItemFilters(resetPage) {
+  const q = state.q.trim().toLowerCase();
+  const reqNum = state.req === "" ? null : Number(state.req);
+  const dropNum = state.drop === "" ? null : Number(state.drop);
+  const jobIdx = state.job === "" ? null : Number(state.job);
+  const typeNum = state.type === "" ? null : Number(state.type);
+  filtered = ITEMS.filter(it => {
+    if (state.quick === "shura" && !it.shura) return false;
+    if (q && !it._search.includes(q)) return false;
+    if (typeNum !== null && it.type !== typeNum) return false;
+    if (jobIdx !== null) {
+      if (!it.jobs.includes(jobIdx)) return false;
+      if (!state.jobAll && it.jobsAll) return false;
+    }
+    if (state.gender && it.gender !== state.gender) return false;
+    if (reqNum !== null) {
+      if (!Number.isFinite(reqNum)) { /* ignore */ }
+      else if (state.reqMin ? it.reqLv < reqNum : it.reqLv !== reqNum) return false;
+    }
+    if (dropNum !== null) {
+      if (Number.isFinite(dropNum) && it.dropLv !== dropNum) return false;
+    }
+    if (state.limit && !(it.limits || []).includes(state.limit)) return false;
+    return true;
+  });
+  sortFilteredItems();
+  if (resetPage) state.page = 1;
+}
+function sortFilteredItems() {
+  const key = state.sortKey, mul = state.sortAsc ? 1 : -1;
+  filtered.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (key === "type") { va = a.typeName; vb = b.typeName; }
+    if (typeof va === "string" || typeof vb === "string") {
+      const cmp = String(va).localeCompare(String(vb), "ja");
+      return (cmp * mul) || (a.id - b.id);
+    }
+    return ((va - vb) * mul) || (a.id - b.id);
+  });
+}
+function activeConditionTexts() {
+  const out = [];
+  if (state.quick) { const q = QUICK_FILTERS.find(x => x.id === state.quick); if (q) out.push("クイック=" + q.label); }
+  if (state.q.trim()) out.push("キーワード「" + state.q.trim() + "」");
+  if (state.type !== "") { const opt = document.querySelector('#qType option:checked'); if (opt) out.push("種別=" + opt.textContent); }
+  if (state.job !== "") out.push("職業=" + JOB_LIST[Number(state.job)] + (state.jobAll ? "（全職業含む）" : "（制限付きのみ）"));
+  if (state.gender) out.push("性別=" + GENDER_META[state.gender].label);
+  if (state.req !== "") out.push("要求Lv" + (state.reqMin ? "以上" : "=") + state.req);
+  if (state.drop !== "") out.push("DropLv=" + state.drop);
+  if (state.limit) out.push("制限=" + LIMIT_META[state.limit].label);
+  return out;
+}
+function updateSortArrows() {
+  document.querySelectorAll(".data-table th.sortable").forEach(th => {
+    const ar = th.querySelector(".arrow");
+    if (!ar) return;
+    ar.textContent = th.dataset.sort === state.sortKey ? (state.sortAsc ? "▲" : "▼") : "";
+  });
+}
+function renderItems() {
+  const size = state.pageSize;
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  if (state.page > totalPages) state.page = totalPages;
+  if (state.page < 1) state.page = 1;
+  const start = (state.page - 1) * size;
+  const pageItems = filtered.slice(start, start + size);
+
+  const stats = document.getElementById("itemStats");
+  stats.innerHTML = total
+    ? `<strong>${fmtInt(total)}</strong> 件中 ${fmtInt(start + 1)}〜${fmtInt(Math.min(start + size, total))} 件を表示`
+    : `0 件`;
+  const cond = activeConditionTexts();
+  document.getElementById("filterSummary").textContent = cond.length ? "【" + cond.join(" / ") + "】" : "";
+
+  const empty = document.getElementById("emptyMessage");
+  const listView = document.getElementById("listView");
+  const cardView = document.getElementById("cardView");
+  const pager = document.getElementById("pagination");
+  if (!total) {
+    empty.hidden = false;
+    empty.innerHTML = `<div>該当するアイテムがありません。</div><div style="margin-top:8px">` +
+      (cond.length ? `クイック絞り込みと手動フィルタは AND で併用されます。` : ``) +
+      ` <button type="button" class="link-btn" id="btnEmptyClear">すべて解除</button></div>`;
+    const b = document.getElementById("btnEmptyClear");
+    if (b) b.addEventListener("click", resetFilters);
+    listView.hidden = true; cardView.hidden = true; pager.innerHTML = "";
+    return;
+  }
+  empty.hidden = true;
+  if (state.view === "list") {
+    listView.hidden = false; cardView.hidden = true;
+    document.getElementById("tableBody").innerHTML = pageItems.map(rowHtml).join("");
+  } else {
+    listView.hidden = true; cardView.hidden = false;
+    cardView.innerHTML = pageItems.map(cardHtml).join("");
+  }
+  updateSortArrows();
+  renderPager(pager, state.page, totalPages);
+}
+function renderPager(el, page, totalPages) {
+  if (totalPages <= 1) { el.innerHTML = ""; return; }
+  let html = `<button type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>‹</button>`;
+  const pages = new Set([1, totalPages]);
+  for (let i = Math.max(1, page - 2); i <= Math.min(totalPages, page + 2); i++) pages.add(i);
+  const arr = Array.from(pages).sort((a, b) => a - b);
+  let prev = 0;
+  arr.forEach(p => {
+    if (p - prev > 1) html += `<button type="button" disabled>…</button>`;
+    html += `<button type="button" data-page="${p}" class="${p === page ? "active" : ""}">${p}</button>`;
+    prev = p;
+  });
+  html += `<button type="button" data-page="${page + 1}" ${page >= totalPages ? "disabled" : ""}>›</button>`;
+  el.innerHTML = html;
+}
+function resetFilters() {
+  state.q = ""; state.type = ""; state.job = ""; state.jobAll = false; state.gender = "";
+  state.req = ""; state.reqMin = false; state.drop = ""; state.limit = ""; state.quick = "";
+  state.page = 1;
+  document.getElementById("qFull").value = "";
+  document.getElementById("qType").value = "";
+  document.getElementById("qJob").value = "";
+  document.getElementById("qJobAll").checked = false;
+  document.getElementById("qGender").value = "";
+  document.getElementById("qReq").value = "";
+  document.getElementById("qReqMin").checked = false;
+  document.getElementById("qDrop").value = "";
+  buildLimitLegend();
+  buildQuickButtons();
+  applyItemFilters(true);
+  renderItems();
+}
+function setView(view) {
+  state.view = view;
+  document.getElementById("btnList").classList.toggle("active", view === "list");
+  document.getElementById("btnCard").classList.toggle("active", view === "card");
+  renderItems();
+}
+
+/* ============================================================
+   オプションタブ
+   ============================================================ */
+function applyOpFilters(resetPage) {
+  const q = state.opQ.trim().toLowerCase();
+  filteredOps = OPS.filter(op => !q || op._search.includes(q));
+  if (resetPage) state.opPage = 1;
+}
+function renderOps() {
+  const size = state.opPageSize;
+  const total = filteredOps.length;
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  if (state.opPage > totalPages) state.opPage = totalPages;
+  if (state.opPage < 1) state.opPage = 1;
+  const start = (state.opPage - 1) * size;
+  const pageOps = filteredOps.slice(start, start + size);
+  document.getElementById("opsStats").innerHTML = total
+    ? `<strong>${fmtInt(total)}</strong> 件中 ${fmtInt(start + 1)}〜${fmtInt(Math.min(start + size, total))} 件を表示`
+    : `0 件`;
+  const tv = document.getElementById("opsTableView");
+  const nv = document.getElementById("opsNameView");
+  if (!total) {
+    tv.hidden = true; nv.hidden = false;
+    nv.innerHTML = '<div class="muted" style="padding:10px">該当するオプションがありません。</div>';
+    document.getElementById("opsPagination").innerHTML = "";
+    return;
+  }
+  if (state.opView === "table") {
+    tv.hidden = false; nv.hidden = true;
+    document.getElementById("opsBody").innerHTML = pageOps.map(op =>
+      `<tr>
+        <td class="cell-num">${op.id}</td>
+        <td class="op-name">${escapeHtml(op.name)}</td>
+        <td class="effect-cell">${escapeHtml(op.effect)}</td>
+        <td class="cell-num op-type" data-tip="${escapeHtml("テンプレート: " + (op.tmpl || "(なし)"))}">${op.type}</td>
+        <td class="cell-num">${op.code}</td>
+        <td class="cell-num">${fmtInt(op.price)}</td>
+      </tr>`).join("");
+  } else {
+    tv.hidden = true; nv.hidden = false;
+    nv.innerHTML = pageOps.map(op =>
+      `<div class="name-item"><span class="op-id">#${op.id}</span><span class="op-nm">${escapeHtml(op.name)}</span></div>`
+    ).join("");
+  }
+  renderPager(document.getElementById("opsPagination"), state.opPage, totalPages);
+}
+
+/* ============================================================
+   タブ・初期化・イベント
+   ============================================================ */
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll(".main-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+  if (tab === "ops") renderOps();
+}
+
+function initEvents() {
+  // Tabs
+  document.querySelectorAll(".main-tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  // Filters
+  const qFull = document.getElementById("qFull");
+  let qTimer = null;
+  qFull.addEventListener("input", () => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { state.q = qFull.value; applyItemFilters(true); renderItems(); }, 120);
+  });
+  document.getElementById("qType").addEventListener("change", e => { state.type = e.target.value; applyItemFilters(true); renderItems(); });
+  document.getElementById("qJob").addEventListener("change", e => { state.job = e.target.value; applyItemFilters(true); renderItems(); });
+  document.getElementById("qJobAll").addEventListener("change", e => { state.jobAll = e.target.checked; applyItemFilters(true); renderItems(); });
+  document.getElementById("qGender").addEventListener("change", e => { state.gender = e.target.value; applyItemFilters(true); renderItems(); });
+  const qReq = document.getElementById("qReq");
+  qReq.addEventListener("input", () => { state.req = qReq.value; applyItemFilters(true); renderItems(); });
+  document.getElementById("qReqMin").addEventListener("change", e => { state.reqMin = e.target.checked; applyItemFilters(true); renderItems(); });
+  const qDrop = document.getElementById("qDrop");
+  qDrop.addEventListener("input", () => { state.drop = qDrop.value; applyItemFilters(true); renderItems(); });
+  document.getElementById("btnReset").addEventListener("click", resetFilters);
+  document.getElementById("pageSize").addEventListener("change", e => { state.pageSize = Number(e.target.value); state.page = 1; renderItems(); });
+  document.getElementById("btnList").addEventListener("click", () => setView("list"));
+  document.getElementById("btnCard").addEventListener("click", () => setView("card"));
+  document.getElementById("btnCopyNames").addEventListener("click", e => {
+    copyToClipboard(filtered.map(it => it.name).join("\n"), e.currentTarget);
+  });
+
+  // Limit legend
+  document.getElementById("limitLegendItems").addEventListener("click", e => {
+    const b = e.target.closest("[data-limit]");
+    if (!b) return;
+    const code = b.dataset.limit;
+    state.limit = (state.limit === code) ? "" : code;
+    buildLimitLegend();
+    applyItemFilters(true);
+    renderItems();
+  });
+  // Quick buttons
+  document.getElementById("quickButtons").addEventListener("click", e => {
+    const b = e.target.closest("[data-quick]");
+    if (!b) return;
+    const id = b.dataset.quick;
+    state.quick = (state.quick === id) ? "" : id;
+    buildQuickButtons();
+    applyItemFilters(true);
+    renderItems();
+  });
+  // Sort headers
+  document.querySelectorAll(".data-table th.sortable").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) state.sortAsc = !state.sortAsc;
+      else { state.sortKey = k; state.sortAsc = true; }
+      sortFilteredItems();
+      state.page = 1;
+      renderItems();
+    });
+  });
+  // Row / card click → modal
+  document.getElementById("tableBody").addEventListener("click", e => {
+    const row = e.target.closest("tr.item-row");
+    if (row) { const it = itemById[row.dataset.id]; if (it) openModal(it); }
+  });
+  document.getElementById("cardView").addEventListener("click", e => {
+    const card = e.target.closest(".item-card");
+    if (card) { const it = itemById[card.dataset.id]; if (it) openModal(it); }
+  });
+  document.getElementById("tableBody").addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const row = e.target.closest("tr.item-row");
+    if (row) { e.preventDefault(); const it = itemById[row.dataset.id]; if (it) openModal(it); }
+  });
+  document.getElementById("cardView").addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".item-card");
+    if (card) { e.preventDefault(); const it = itemById[card.dataset.id]; if (it) openModal(it); }
+  });
+  // Pagination
+  document.getElementById("pagination").addEventListener("click", e => {
+    const b = e.target.closest("button[data-page]");
+    if (!b || b.disabled) return;
+    state.page = Number(b.dataset.page);
+    renderItems();
+    document.getElementById("tab-item").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("opsPagination").addEventListener("click", e => {
+    const b = e.target.closest("button[data-page]");
+    if (!b || b.disabled) return;
+    state.opPage = Number(b.dataset.page);
+    renderOps();
+    document.getElementById("tab-ops").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Ops tab controls
+  const opsSearch = document.getElementById("opsSearch");
+  let opsTimer = null;
+  opsSearch.addEventListener("input", () => {
+    clearTimeout(opsTimer);
+    opsTimer = setTimeout(() => { state.opQ = opsSearch.value; applyOpFilters(true); renderOps(); }, 120);
+  });
+  document.getElementById("btnOpsTable").addEventListener("click", () => {
+    state.opView = "table";
+    document.getElementById("btnOpsTable").classList.add("active");
+    document.getElementById("btnOpsName").classList.remove("active");
+    state.opPage = 1; renderOps();
+  });
+  document.getElementById("btnOpsName").addEventListener("click", () => {
+    state.opView = "name";
+    document.getElementById("btnOpsTable").classList.remove("active");
+    document.getElementById("btnOpsName").classList.add("active");
+    state.opPage = 1; renderOps();
+  });
+  document.getElementById("opPageSize").addEventListener("change", e => { state.opPageSize = Number(e.target.value); state.opPage = 1; renderOps(); });
+  document.getElementById("btnOpsCopy").addEventListener("click", e => {
+    copyToClipboard(filteredOps.map(op => op.name).join("\n"), e.currentTarget);
+  });
+}
+
+function init() {
+  // ヘッダー・フッター
+  document.getElementById("verItem").textContent = "アイテム " + fmtInt(META.itemCount) + " 件";
+  document.getElementById("verOp").textContent = "オプション " + fmtInt(META.opCount) + " 件";
+  document.getElementById("generatedAt").textContent = "生成: " + META.generatedAt;
+  document.getElementById("headerCounts").innerHTML = `アイテム <strong>${fmtInt(META.itemCount)}</strong>件 ・ オプション <strong>${fmtInt(META.opCount)}</strong>件`;
+  document.getElementById("footerInfo").innerHTML = META.footer || "";
+
+  populateSelects();
+  buildLimitLegend();
+  buildQuickButtons();
+  initEvents();
+  applyItemFilters(true);
+  renderItems();
+  applyOpFilters(true);
+  renderOps();
+}
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
