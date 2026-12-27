@@ -130,6 +130,13 @@ WEAPON_TYPES = {4, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 5
 EQUIP_TYPES = set(range(0, 34)) | {54, 55, 56}        # c_aItemEquipPlace が dEQUIP_WEAPON(0)..dEQUIP_RING(9)
 CONSUMABLE_TYPES = set(range(34, 48)) | {51}          # スタック不可判定の対象（消費系）
 LIMIT_ORDER = ["trade", "bank", "expiry", "quest", "nostack"]
+# サイトに収録しないアイテム名の接尾辞（[D] = 決戦用特殊装備。決戦未実装・通常ドロップなしのため生成時に除外）
+EXCLUDED_ITEM_SUFFIXES = ("[D]",)
+
+
+def is_excluded_item_name(name: str) -> bool:
+    n = name.rstrip()
+    return any(n.endswith(suf) for suf in EXCLUDED_ITEM_SUFFIXES)
 
 COLOR_TAG_RE = re.compile(r"<c:\w+>|<n>")
 PLACEHOLDER_RE = re.compile(r"\[([+-]?)(\d+)\]")
@@ -965,9 +972,11 @@ def js_json(obj):
 def generate(item_dat: Path, textdata: Path, smi: Path, itemtype: Path, template: Path, out: Path, debug_json: bool = False):
     t0 = time.time()
     log(f"[1/6] item.dat 復号・解析: {item_dat}")
-    items, raw_item = parse_item_dat(item_dat)
+    all_items, raw_item = parse_item_dat(item_dat)
+    items = [it for it in all_items if not is_excluded_item_name(it["Name"])]
+    excluded_count = len(all_items) - len(items)
     item_sha = hashlib.sha256(raw_item).hexdigest()
-    log(f"      アイテム {len(items)} 件 / sha256={item_sha[:16]}…")
+    log(f"      アイテム {len(items)} 件（生データ {len(all_items)} 件 / 除外 {excluded_count} 件） / sha256={item_sha[:16]}…")
 
     log(f"[2/6] textdata.dat 解析: {textdata}")
     templates = parse_textdata(textdata)
@@ -991,6 +1000,7 @@ def generate(item_dat: Path, textdata: Path, smi: Path, itemtype: Path, template
     now = time.strftime("%Y-%m-%d %H:%M:%S")
     meta = {
         "itemCount": len(site_items),
+        "excludedCount": excluded_count,
         "opCount": len(ops),
         "generatedAt": now,
         "itemDatRevision": ITEM_DAT_REVISION,
