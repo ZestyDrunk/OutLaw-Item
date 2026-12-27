@@ -663,7 +663,7 @@ def build_site_item(item, templates):
         "stack": item["StackableNum"],
         "durable": item["Durable"],
         "jobs": item["usable_jobs"],
-        "jobsAll": len(item["usable_jobs"]) == len(JOBS19),
+        "jobsAll": (not item["job_bits"]) or (len(item["job_bits"]) == len(JOBS19)),
         "basic": basic,
         "req": req,
         "jobsLines": job_lines,

@@ -116,7 +116,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
   display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between;
   margin-top:12px; padding-top:12px; border-top:1px solid #222c3b;
 }
-.quick-label{font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px}
+.quick-label{font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap}
 .quick-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .quick-buttons{display:flex; flex-wrap:wrap; gap:7px}
 .quick-btn{
@@ -359,8 +359,8 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 
       <div class="quick-section">
         <div class="quick-main">
-          <div class="quick-label">クイック絞り込み</div>
           <div class="quick-row">
+            <span class="quick-label">クイック絞り込み：</span>
             <div class="quick-buttons" id="quickButtons"></div>
             <span class="muted" id="quickNote"></span>
           </div>
