@@ -693,7 +693,6 @@ function cardHtml(it) {
           <span class="type-chip">${escapeHtml(it.typeName)}</span>
           <span>DropLv ${it.dropLv}</span>
           <span>係数 ${it.dropCoef}</span>
-          ${it.reqLv ? `<span>要求Lv ${it.reqLv}</span>` : ""}
         </div>
         ${badgesLineHtml(it)}
       </div>
@@ -720,7 +719,6 @@ function openModal(it) {
           <span class="type-chip">${escapeHtml(it.typeName)}</span>
           <span>DropLv ${it.dropLv}</span>
           <span>ドロップ係数 ${it.dropCoef}</span>
-          ${it.reqLv ? `<span>要求Lv ${it.reqLv}</span>` : ""}
         </div>
         ${badgesLineHtml(it)}
       </div>
