@@ -98,6 +98,42 @@ button,input,select{font-family:inherit}
 .feature-section li{margin:1px 0}
 .feature-section li strong{color:#fff3cf}
 .feature-note{font-size:11.5px; color:#8d99ad; margin-top:6px; line-height:1.6}
+/* OutLaw仕様情報（折りたたみ引用） */
+.spec-info{
+  margin:10px 0 0; border:1px solid #2d3d56; border-radius:8px;
+  background:linear-gradient(180deg,#0d1521 0%,#091019 100%);
+}
+.spec-info>summary{
+  list-style:none; display:flex; align-items:center; gap:7px; cursor:pointer;
+  padding:6px 11px; font-size:12px; font-weight:700; color:#bfd9f7; letter-spacing:.03em;
+  user-select:none; border-radius:8px;
+}
+.spec-info>summary::-webkit-details-marker{display:none}
+.spec-info>summary::before{
+  content:""; width:6px; height:6px; margin-left:2px; flex:0 0 auto;
+  border-right:1.5px solid #86b7ea; border-bottom:1.5px solid #86b7ea;
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.spec-info[open]>summary::before{transform:rotate(45deg)}
+.spec-info[open]>summary{color:#e4f2ff; border-radius:8px 8px 0 0}
+.spec-info>summary:hover{background:rgba(98,216,255,.07); color:#fff}
+.spec-info>summary:focus-visible{outline:1px solid var(--accent-2); outline-offset:-2px}
+.spec-info-body{padding:2px 11px 10px; border-top:1px dashed #263850}
+.spec-quote{
+  position:relative; margin:9px 0 0; padding:8px 26px 8px 12px; border-left:3px solid #4d7fb8;
+  background:rgba(22,39,61,.55); border-radius:0 6px 6px 0;
+}
+.spec-quote::before{
+  content:"“"; position:absolute; top:-2px; right:8px; font-size:26px; line-height:1;
+  color:rgba(158,199,242,.22); font-family:Georgia,serif; pointer-events:none;
+}
+.feature-section .spec-quote p{color:#dbe7f6; font-size:12.5px; line-height:1.75}
+.feature-section .spec-quote p.spec-quote-title{
+  margin:0 0 3px; font-size:11px; font-weight:700; color:#9ec7f2; line-height:1.5;
+}
+.spec-source{margin:8px 0 0; font-size:10.5px; color:#8594aa; line-height:1.6}
+.spec-source a{color:#9ec7f2; text-decoration:underline; text-underline-offset:2px}
+.spec-source a:hover{color:#d9edff}
 #featureModal .feature-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; padding:8px 8px 10px; align-items:start}
 .feature-tip{font-size:11px; color:#8d99ad; margin-top:8px}
 #featureModal .feature-cards .item-card{cursor:default}
@@ -593,10 +629,34 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
       <section class="feature-section">
         <h3><span class="fnum">1</span>要求レベルの撤廃</h3>
         <p>データ上ほぼ全件0（ゲーム内ではLv1扱い）。一部の使用不可にした消費アイテムのみ要求Lv5000。</p>
+        <details class="spec-info">
+          <summary>OutLaw仕様情報</summary>
+          <div class="spec-info-body">
+            <blockquote class="spec-quote">
+              <p class="spec-quote-title">要求レベル・要求能力値0</p>
+              <p>「アイテム本体の要求レベルおよび要求能力値をすべて削除（0に設定）しました。レベルやステータスを気にせず低レベルからでも強力な装備を着用可能です（※オプションによる要求レベル加算やセット装備の条件は個別に適用されるため、装備画面の条件を確認してください）。」</p>
+            </blockquote>
+            <blockquote class="spec-quote">
+              <p class="spec-quote-title">T品の装備要求</p>
+              <p>「T品の装備要求レベルを 1（要求Lv1）に変更しました。」</p>
+            </blockquote>
+            <p class="spec-source">出典: <a href="https://outlawstone.com/register/specification.html" target="_blank" rel="noopener">OutLawStone「サーバー仕様・システムガイド」</a>（案内の更新日: 2026-12-22 13:59 JST）</p>
+          </div>
+        </details>
       </section>
       <section class="feature-section">
         <h3><span class="fnum">2</span>要求能力値の撤廃</h3>
         <p>力・敏捷・健康・知恵・知識・カリスマ・幸運の要求値が全件0。</p>
+        <details class="spec-info">
+          <summary>OutLaw仕様情報</summary>
+          <div class="spec-info-body">
+            <blockquote class="spec-quote">
+              <p class="spec-quote-title">要求レベル・要求能力値0</p>
+              <p>「アイテム本体の要求レベルおよび要求能力値をすべて削除（0に設定）しました。レベルやステータスを気にせず低レベルからでも強力な装備を着用可能です（※オプションによる要求レベル加算やセット装備の条件は個別に適用されるため、装備画面の条件を確認してください）。」</p>
+            </blockquote>
+            <p class="spec-source">出典: <a href="https://outlawstone.com/register/specification.html" target="_blank" rel="noopener">OutLawStone「サーバー仕様・システムガイド」</a>（案内の更新日: 2026-12-22 13:59 JST）</p>
+          </div>
+        </details>
       </section>
       <section class="feature-section">
         <h3><span class="fnum">3</span>回復・消費アイテムの無効化</h3>
@@ -605,6 +665,20 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
           <li>キャンディー・ケーキ・霊薬なども効果0または効果削除。</li>
           <li>心臓類のCP維持時間は0秒／0分、または効果自体が削除。</li>
         </ul>
+        <details class="spec-info">
+          <summary>OutLaw仕様情報</summary>
+          <div class="spec-info-body">
+            <blockquote class="spec-quote">
+              <p class="spec-quote-title">消費アイテムの使用制限</p>
+              <p>「ヒールポーションやチャージポーションをはじめとする消費アイテムはすべて使用不可です。戦闘中のHP・CP回復は、回復スキルや装備の追加オプション（HP回復など）をご活用ください。」</p>
+            </blockquote>
+            <blockquote class="spec-quote">
+              <p class="spec-quote-title">HP回復スキル補正（抜粋）</p>
+              <p>「※対象外：割合回復、蘇生、ミニペット、CP回復、スキルに表記の無い回復（なお、ポーション等の消費アイテムはすべて使用不可です）」</p>
+            </blockquote>
+            <p class="spec-source">出典: <a href="https://outlawstone.com/register/specification.html" target="_blank" rel="noopener">OutLawStone「サーバー仕様・システムガイド」</a>（案内の更新日: 2026-12-22 13:59 JST）</p>
+          </div>
+        </details>
       </section>
       <section class="feature-section">
         <h3><span class="fnum">4</span>スタック上限の変更</h3>
@@ -627,6 +701,18 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
           <li><strong>クロー系 16件</strong>: ウルフマン／武道家 → 他15職を追加</li>
           <li><strong>鋼鉄拳 1件</strong>: 武道家のみ → 16職を追加</li>
         </ul>
+        <details class="spec-info">
+          <summary>OutLaw仕様情報</summary>
+          <div class="spec-info-body">
+            <blockquote class="spec-quote">
+              <p class="spec-quote-title">「爪」の装備仕様（補助専用化）</p>
+              <p>「従来「手」で扱われていた仕様を整理し、補助専用装備へ変更しました。」</p>
+              <p>「装備部位: 「手」の部位では装備不可とし、「補助枠（ブローチや矢などと同じ枠）」のみで装備可能です。」</p>
+              <p>「装備可能職業: 補助装備として全職業が装備可能です（※アーチャーおよびプリンセスは対象外／装備不可）。」</p>
+            </blockquote>
+            <p class="spec-source">出典: <a href="https://outlawstone.com/register/specification.html" target="_blank" rel="noopener">OutLawStone「サーバー仕様・システムガイド」</a>（案内の更新日: 2026-12-22 13:59 JST）</p>
+          </div>
+        </details>
       </section>
       <section class="feature-section">
         <h3><span class="fnum">7</span>価格変更</h3>

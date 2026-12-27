@@ -69,6 +69,7 @@ python tools\rsoutlow_item_pipeline.py --debug-json
 - **特徴ポップアップ**
   - ヘッダーの「特徴」ボタンからページ遷移なしで表示
   - 要求Lv・要求能力値の撤廃、消費アイテムの無効化、スタック上限、DXUの強化例（カード）、職業制限の緩和、価格変更、朱洛星
+  - 該当する項目の下部に折りたたみ「OutLaw仕様情報」を設置（公式のサーバー仕様ガイドからの引用と出典を表示）
 - **アイコンオーバーレイバッジ**（`itemtype.sad` の20アニメ・21フレームを CSS アニメーション表示）
   - 左上: UNIQUE(U) / QUEST(Q) / EXTRA（Rank10-EX〜至高-EX）
   - 右下: DX / ULTIMATE
