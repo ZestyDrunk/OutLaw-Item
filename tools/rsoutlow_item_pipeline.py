@@ -95,6 +95,7 @@ ITEM_DAT_REVISION = "e6fbe9d8308ae2ae44da1b84"      # /data/scenario/red%20stone
 TEXTDATA_REVISION = "d4abead636fee3e399a5fe10"      # /data/textdata.dat
 ICONITEM_REVISION = "f5dba51860f9f7830523d6ab"      # /data/misc/iconitem.smi
 ITEMTYPE_REVISION = "41f80e08d00e1585ee483bf4"      # /data/interface/game/itemtype.sad
+ITEM_DAT_LAST_MODIFIED = "2026-12-20"               # item.dat の Last-Modified（GMT）
 ITEM_DAT_CACHE_URL = "https://outlawstone.com/data/scenario/red%20stone/item.dat"
 
 ITEM_HEADER_SIZE = 6
@@ -1004,6 +1005,7 @@ def generate(item_dat: Path, textdata: Path, smi: Path, itemtype: Path, template
         "opCount": len(ops),
         "generatedAt": now,
         "itemDatRevision": ITEM_DAT_REVISION,
+        "itemDatModified": ITEM_DAT_LAST_MODIFIED,
         "textdataRevision": TEXTDATA_REVISION,
         "iconitemRevision": ICONITEM_REVISION,
         "itemtypeRevision": ITEMTYPE_REVISION,

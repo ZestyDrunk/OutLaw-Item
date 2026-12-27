@@ -77,6 +77,9 @@ button,input,select{font-family:inherit}
 .feature-kicker{font-size:10.5px; letter-spacing:.26em; color:#b99b55; font-weight:700}
 .feature-head h2{margin:3px 0 5px; font-size:23px; color:#ffe6a8; letter-spacing:.03em}
 .feature-lead{margin:0; color:#9ba7ba; font-size:12.5px}
+.feature-date{margin:6px 0 0; color:#8d99ad; font-size:11px; line-height:1.7}
+.feature-date code{color:#c6d3e6; background:#0b1017; border:1px solid #263246; padding:0 5px; border-radius:3px; font-size:10.5px}
+.feature-disclaimer{color:#b99b55}
 .feature-body{padding:16px 24px 24px; display:flex; flex-direction:column; gap:12px}
 .feature-section{
   background:linear-gradient(180deg,#111824 0%,#0c1119 100%); border:1px solid #273246;
@@ -585,6 +588,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
       <div class="feature-kicker">OUTLAWSTONE</div>
       <h2>OutLawStone の特徴</h2>
       <p class="feature-lead">アイテムデータから見える OutLawStone のおおまかな特徴です。</p>
+      <p class="feature-date" id="featureDate"></p>
     </div>
     <div class="feature-body">
       <section class="feature-section">
@@ -997,6 +1001,13 @@ function openFeatureModal() {
   if (box && !box.dataset.ready) {
     box.innerHTML = FEATURE_CARD_IDS.map(id => itemById[id] ? cardHtml(itemById[id], FEATURE_HIGHLIGHTS[id] || null) : "").join("");
     box.dataset.ready = "1";
+  }
+  const fd = document.getElementById("featureDate");
+  if (fd && !fd.dataset.ready) {
+    const written = (META.generatedAt || "").slice(0, 10);
+    const rev = (META.itemDatRevision || "").slice(0, 12);
+    fd.innerHTML = `記載日: ${escapeHtml(written)} ／ データRevision: <code>${escapeHtml(rev)}</code>（item.dat 更新日: ${escapeHtml(META.itemDatModified || "-")}）<br><span class="feature-disclaimer">※ この時点での情報のため、今後の更新で変更があるかもしれません。</span>`;
+    fd.dataset.ready = "1";
   }
   featureModal.hidden = false;
   document.body.style.overflow = "hidden";
