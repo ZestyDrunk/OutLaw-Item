@@ -1004,7 +1004,7 @@ function openFeatureModal() {
   const fd = document.getElementById("featureDate");
   if (fd && !fd.dataset.ready) {
     const written = (META.generatedAt || "").slice(0, 10);
-    fd.innerHTML = `記載日: ${escapeHtml(written)} ／ データ更新日: ${escapeHtml(META.itemDatModified || "-")} ／ <span class="feature-disclaimer">※ この時点での情報のため、今後の更新で変更があるかもしれません。</span>`;
+    fd.innerHTML = `記載日: ${escapeHtml(written)} ／ <span class="feature-disclaimer">※ この時点での情報のため、今後の更新で変更があるかもしれません。</span>`;
     fd.dataset.ready = "1";
   }
   featureModal.hidden = false;
