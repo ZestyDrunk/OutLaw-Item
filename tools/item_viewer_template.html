@@ -396,8 +396,8 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
           <div class="inline-field">
             <label>表示形式</label>
             <div class="seg">
-              <button id="btnList" class="active" type="button">リスト</button>
-              <button id="btnCard" type="button">カード</button>
+              <button id="btnList" type="button">リスト</button>
+              <button id="btnCard" class="active" type="button">カード</button>
             </div>
           </div>
         </div>
@@ -412,7 +412,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 
     <div id="emptyMessage" class="empty card" hidden></div>
 
-    <div id="listView" class="card table-card">
+    <div id="listView" class="card table-card" hidden>
       <table class="data-table">
         <thead>
           <tr>
@@ -426,7 +426,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
         <tbody id="tableBody"></tbody>
       </table>
     </div>
-    <div id="cardView" class="card-grid" hidden></div>
+    <div id="cardView" class="card-grid"></div>
     <div id="pagination" class="pagination"></div>
   </section>
 
@@ -553,7 +553,7 @@ const state = {
   tab: "item",
   q: "", type: "", job: "", jobAll: false, gender: "", req: "", reqMin: false, drop: "",
   limit: "", quick: "",
-  page: 1, pageSize: 50, view: "list", sortKey: "id", sortAsc: true,
+  page: 1, pageSize: 50, view: "card", sortKey: "id", sortAsc: true,
   opQ: "", opView: "table", opPage: 1, opPageSize: 50
 };
 const itemById = {};
