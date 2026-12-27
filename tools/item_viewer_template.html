@@ -198,25 +198,41 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 .cell-num{font-variant-numeric:tabular-nums; color:#d7deea}
 .cell-muted{color:#6f7c92}
 
-/* ===== Card view ===== */
-.card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px}
-.item-card{
-  background:linear-gradient(180deg,#0c1017 0%,#070a0f 100%);
-  border:1px solid #4d411f; border-radius:8px; padding:10px 12px 11px; cursor:pointer;
-  box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 0 0 1px #17130a;
-  display:flex; flex-direction:column; gap:8px; content-visibility:auto; contain-intrinsic-size:auto 380px;
+/* ===== Card view（カード自体をゲーム内ツールチップ風の金枠＋黒背景にする） ===== */
+.card-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px;
+  align-items:start; padding:8px 8px 10px;
 }
-.item-card:hover,.item-card:focus-visible{border-color:var(--accent); outline:none; box-shadow:0 0 0 1px rgba(226,185,95,.25), 0 8px 20px rgba(0,0,0,.5)}
-.card-head{display:flex; gap:10px; align-items:flex-start}
+.item-card{
+  position:relative;
+  background:linear-gradient(180deg,#08080a 0%,#050506 55%,#090807 100%);
+  border-radius:3px; color:#fff; padding:14px 16px 12px; cursor:pointer;
+  display:flex; flex-direction:column; gap:7px;
+  box-shadow:0 0 0 1px #a8874d, 0 0 0 2px #4a3b22, 0 0 0 6px #0a0908, 0 0 0 7px #6c5630,
+             0 14px 30px rgba(0,0,0,.62), inset 0 0 28px rgba(201,164,92,.06);
+  content-visibility:auto; contain-intrinsic-size:auto 340px;
+}
+.item-card::before{
+  content:""; position:absolute; inset:4px; pointer-events:none;
+  border:1px solid rgba(201,164,92,.32); border-radius:1px; z-index:0;
+}
+.item-card > *{position:relative; z-index:1}
+.item-card:hover,.item-card:focus-visible{
+  outline:none;
+  box-shadow:0 0 0 1px #d9b56b, 0 0 0 2px #6b5527, 0 0 0 6px #0a0908, 0 0 0 7px #8d7039,
+             0 0 22px rgba(226,185,95,.32), 0 14px 30px rgba(0,0,0,.62), inset 0 0 28px rgba(201,164,92,.08);
+}
+.card-head{display:flex; gap:12px; align-items:flex-start}
 .card-head-text{min-width:0; flex:1}
 .card-id,.modal-id{font-size:10px; color:var(--muted); letter-spacing:.05em}
-.card-name{font-size:14px; font-weight:700; color:#ffe1a1; line-height:1.35; word-break:break-word}
-.card-sub{display:flex; flex-wrap:wrap; gap:4px 8px; margin-top:3px; font-size:10.5px; color:var(--muted); align-items:center}
+.card-id{color:#9a8f76}
+.card-name{font-size:15.5px; font-weight:700; color:#ffe1a1; line-height:1.3; word-break:break-word; margin:1px 0 3px; text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.card-sub{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:3px; font-size:11px; color:#a9a293; align-items:center}
+.card-sections{padding:4px 2px 0}
 .type-chip{
   display:inline-block; padding:1px 7px; border-radius:4px; background:#142131; border:1px solid #2e435d;
   color:#b9dcf5; font-size:10.5px; white-space:nowrap;
 }
-.card-tip{padding:8px 10px; font-size:12px; max-height:360px; overflow:auto; scrollbar-width:thin; scrollbar-color:#3a4660 transparent}
 
 /* ===== Game tooltip frame ===== */
 .tooltip-frame{
@@ -281,7 +297,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
   .main-tabs{order:3; width:100%; margin-left:0}
   .main-tab-btn{flex:1; padding:9px 10px}
   main{padding:12px 10px 28px}
-  .card-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .card-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; padding:6px 4px 8px}
   .data-table th,.data-table td{padding:7px 7px}
   .col-type{width:auto}
 }
@@ -643,13 +659,11 @@ function sectionHtml(title, lines) {
       return `<div class="${cls}">${escapeHtml(t)}</div>`;
     }).join("") + `</div>`;
 }
+function tooltipSectionsHtml(it) {
+  return `${sectionHtml("基本情報", it.basic)}${sectionHtml("要求能力値", it.req)}${sectionHtml("着用可能な職業", it.jobsLines)}${sectionHtml("補足情報", it.supp)}`;
+}
 function tooltipFrameHtml(it) {
-  return `<div class="tooltip-frame">
-    ${sectionHtml("基本情報", it.basic)}
-    ${sectionHtml("要求能力値", it.req)}
-    ${sectionHtml("着用可能な職業", it.jobsLines)}
-    ${sectionHtml("補足情報", it.supp)}
-  </div>`;
+  return `<div class="tooltip-frame">${tooltipSectionsHtml(it)}</div>`;
 }
 function rowHtml(it) {
   return `<tr class="item-row" tabindex="0" data-id="${it.id}">
@@ -671,7 +685,7 @@ function rowHtml(it) {
 function cardHtml(it) {
   return `<article class="item-card" tabindex="0" data-id="${it.id}">
     <div class="card-head">
-      ${iconHtml(it, false)}
+      ${iconHtml(it, true)}
       <div class="card-head-text">
         <div class="card-id">ID ${it.id}</div>
         <div class="card-name">${escapeHtml(it.name)}</div>
@@ -681,10 +695,10 @@ function cardHtml(it) {
           <span>係数 ${it.dropCoef}</span>
           ${it.reqLv ? `<span>要求Lv ${it.reqLv}</span>` : ""}
         </div>
+        ${badgesLineHtml(it)}
       </div>
     </div>
-    ${badgesLineHtml(it)}
-    <div class="card-tip-wrap">${tooltipFrameHtml(it).replace('class="tooltip-frame"', 'class="tooltip-frame card-tip"')}</div>
+    <div class="card-sections">${tooltipSectionsHtml(it)}</div>
   </article>`;
 }
 
