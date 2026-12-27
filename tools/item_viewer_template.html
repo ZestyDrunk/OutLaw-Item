@@ -407,6 +407,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
     <div class="stats-bar">
       <span id="itemStats"></span>
       <span id="filterSummary" class="filter-summary"></span>
+      <button id="btnCopyUrl" class="link-btn" type="button" title="現在の絞り込み条件のURLをコピー">URLコピー</button>
       <button id="btnCopyNames" class="link-btn" type="button" title="絞り込み結果の全件の名称をコピー">表示中の名称をコピー</button>
     </div>
 
@@ -567,6 +568,98 @@ function escapeHtml(s) {
 }
 function stripColorTags(s) { return String(s).replace(/<c:\w+>|<n>/g, ""); }
 function fmtInt(n) { return Number(n).toLocaleString("ja-JP"); }
+
+/* ============================================================
+   URL 同期（絞り込み状態の保存・復元）
+   ============================================================ */
+const SORT_KEYS = ["id", "name", "type", "reqLv", "dropLv"];
+const PAGE_SIZES = [20, 50, 100, 200];
+
+function buildUrlParams() {
+  const p = new URLSearchParams();
+  const q = state.q.trim();
+  if (q) p.set("q", q);
+  if (state.type !== "") p.set("type", state.type);
+  if (state.job !== "") p.set("job", state.job);
+  if (state.jobAll) p.set("jobAll", "1");
+  if (state.gender) p.set("gender", state.gender);
+  if (state.req !== "") p.set("req", state.req);
+  if (state.reqMin) p.set("reqMin", "1");
+  if (state.drop !== "") p.set("drop", state.drop);
+  if (state.limit) p.set("limit", state.limit);
+  if (state.quick) p.set("quick", state.quick);
+  if (state.view !== "card") p.set("view", state.view);
+  if (state.pageSize !== 50) p.set("size", String(state.pageSize));
+  if (state.page > 1) p.set("page", String(state.page));
+  if (state.sortKey !== "id" || !state.sortAsc) {
+    p.set("sort", state.sortKey);
+    if (!state.sortAsc) p.set("ord", "desc");
+  }
+  return p.toString();
+}
+function syncUrl() {
+  const qs = buildUrlParams();
+  const base = location.href.split(/[?#]/)[0];
+  if (location.protocol === "file:") {
+    const target = base + (qs ? "#" + qs : "");
+    try { history.replaceState(null, "", target); } catch (e) { location.hash = qs; }
+    return;
+  }
+  const target = base + (qs ? "?" + qs : "");
+  try {
+    history.replaceState(null, "", target);
+  } catch (e) {
+    try { history.replaceState(null, "", base + (qs ? "#" + qs : "")); } catch (e2) {}
+  }
+}
+function readUrlParams() {
+  let s = location.search ? location.search.slice(1) : "";
+  if (!s && location.hash && location.hash.length > 1) s = location.hash.slice(1);
+  if (s.startsWith("?")) s = s.slice(1);
+  return new URLSearchParams(s);
+}
+function restoreStateFromUrl() {
+  const p = readUrlParams();
+  const q = p.get("q");
+  if (q !== null) state.q = q;
+  const typeParam = p.get("type");
+  if (typeParam !== null && /^\d+$/.test(typeParam)) {
+    const sel = document.getElementById("qType");
+    if ([...sel.options].some(o => o.value === typeParam)) { state.type = typeParam; sel.value = typeParam; }
+  }
+  const jobParam = p.get("job");
+  if (jobParam !== null && /^\d+$/.test(jobParam) && Number(jobParam) >= 0 && Number(jobParam) < JOB_LIST.length) {
+    state.job = jobParam;
+    document.getElementById("qJob").value = jobParam;
+  }
+  if (p.get("jobAll") === "1") { state.jobAll = true; document.getElementById("qJobAll").checked = true; }
+  const gender = p.get("gender");
+  if (gender === "male" || gender === "female") { state.gender = gender; document.getElementById("qGender").value = gender; }
+  const req = p.get("req");
+  if (req !== null && /^\d+$/.test(req)) { state.req = req; document.getElementById("qReq").value = req; }
+  if (p.get("reqMin") === "1") { state.reqMin = true; document.getElementById("qReqMin").checked = true; }
+  const drop = p.get("drop");
+  if (drop !== null && /^\d+$/.test(drop)) { state.drop = drop; document.getElementById("qDrop").value = drop; }
+  const limit = p.get("limit");
+  if (limit && LIMIT_ORDER.includes(limit)) state.limit = limit;
+  const quick = p.get("quick");
+  if (quick && QUICK_FILTERS.some(x => x.id === quick)) state.quick = quick;
+  const view = p.get("view");
+  if (view === "list" || view === "card") state.view = view;
+  document.getElementById("btnList").classList.toggle("active", state.view === "list");
+  document.getElementById("btnCard").classList.toggle("active", state.view === "card");
+  const size = p.get("size");
+  if (size !== null && PAGE_SIZES.includes(Number(size))) {
+    state.pageSize = Number(size);
+    document.getElementById("pageSize").value = String(state.pageSize);
+  }
+  const page = p.get("page");
+  if (page !== null && /^\d+$/.test(page) && Number(page) >= 1) state.page = Number(page);
+  const sort = p.get("sort");
+  if (sort && SORT_KEYS.includes(sort)) state.sortKey = sort;
+  state.sortAsc = p.get("ord") !== "desc";
+  document.getElementById("qFull").value = state.q;
+}
 
 /* 検索用インデックス */
 ITEMS.forEach(it => {
@@ -916,6 +1009,7 @@ function renderItems() {
   const totalPages = Math.max(1, Math.ceil(total / size));
   if (state.page > totalPages) state.page = totalPages;
   if (state.page < 1) state.page = 1;
+  syncUrl();
   const start = (state.page - 1) * size;
   const pageItems = filtered.slice(start, start + size);
 
@@ -1074,6 +1168,10 @@ function initEvents() {
   document.getElementById("btnCopyNames").addEventListener("click", e => {
     copyToClipboard(filtered.map(it => it.name).join("\n"), e.currentTarget);
   });
+  document.getElementById("btnCopyUrl").addEventListener("click", e => {
+    syncUrl();
+    copyToClipboard(location.href, e.currentTarget);
+  });
 
   // Limit legend
   document.getElementById("limitLegendItems").addEventListener("click", e => {
@@ -1175,10 +1273,11 @@ function init() {
   document.getElementById("footerInfo").innerHTML = META.footer || "";
 
   populateSelects();
+  restoreStateFromUrl();
   buildLimitLegend();
   buildQuickButtons();
   initEvents();
-  applyItemFilters(true);
+  applyItemFilters(false);
   renderItems();
   applyOpFilters(true);
   renderOps();
