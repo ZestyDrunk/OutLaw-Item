@@ -1259,7 +1259,7 @@ function buildItemDetailHtml(it) {
     ...LIMIT_ORDER.map(code => devCard(LIMIT_META[code].label, limits.includes(code) ? "あり" : "なし")),
     devCard("装備数制限", it.wearLimit ? `0/${it.wearLimit}` : "なし"),
     devCard("性別制限", it.gender && GENDER_META[it.gender] ? GENDER_META[it.gender].label : "なし"),
-    devCard("シェラ", it.shura ? "あり" : "なし"),
+    devCard("朱洛星", it.shura ? "あり" : "なし"),
     devCard("例外アイテム", it.exception ? "あり" : "なし")
   ].join("");
 
