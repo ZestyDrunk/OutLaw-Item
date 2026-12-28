@@ -798,11 +798,17 @@ def render_op_texts(item, templates):
         eid = uo["EffectID"]
         if eid == 0xFFFF:
             continue
+        vals = uo["Values"]
+        # 職業別スキルレベル（effect 103）は「職業名 スキルレベル +N」で表示する
+        if eid == 103 and len(vals) >= 2 and 0 <= vals[1] < len(JOBS19):
+            lv = vals[0]
+            out.append(f"{JOBS19[vals[1]][0]} スキルレベル +{lv}")
+            continue
         tmpl = g175.get(eid)
         if not tmpl:
             out.append(f"効果コード {eid}")
             continue
-        txt = format_unique_text(tmpl, uo["Values"], eid)
+        txt = format_unique_text(tmpl, vals, eid)
         if txt is None:
             continue
         txt = txt.strip()
