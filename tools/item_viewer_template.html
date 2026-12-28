@@ -1255,8 +1255,16 @@ function buildItemDetailHtml(it) {
   ].join("");
 
   // 制限・フラグ
+  const attr = Number(f.attr ?? 0) >>> 0;
+  const flags = Number(f.flags ?? 0) >>> 0;
+  const badgeLabel = anim => anim && IBADGE_META[anim] ? IBADGE_META[anim].label : "なし";
   const flagCards = [
     ...LIMIT_ORDER.map(code => devCard(LIMIT_META[code].label, limits.includes(code) ? "あり" : "なし")),
+    devCard("DX", ((attr >> 24) & 1) ? "あり" : "なし"),
+    devCard("ULTIMATE", ((flags >> 7) & 1) ? "あり" : "なし"),
+    devCard("EXTRA", ((attr >> 26) & 1) ? "あり" : "なし"),
+    devCard("アイコンバッジ左上", badgeLabel(it.tl)),
+    devCard("アイコンバッジ右下", badgeLabel(it.br)),
     devCard("装備数制限", it.wearLimit ? `0/${it.wearLimit}` : "なし"),
     devCard("性別制限", it.gender && GENDER_META[it.gender] ? GENDER_META[it.gender].label : "なし"),
     devCard("朱洛星", it.shura ? "あり" : "なし"),
