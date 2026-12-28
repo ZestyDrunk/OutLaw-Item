@@ -223,7 +223,7 @@ def extract_generate_data(block: bytes):
         eid, s0, s1, s2, s3 = struct.unpack_from("<5H", block, base)
         if eid == 0xFFFF:
             continue
-        slots.append({"EffectID": eid, "Selectors": [s0, s1, s2, s3]})
+        slots.append({"Slot": i + 1, "EffectID": eid, "Selectors": [s0, s1, s2, s3]})
     return pairs, slots
 
 
@@ -770,51 +770,86 @@ def format_op_effect(template: str, vals5, typ=None):
     return PLACEHOLDER_RE.sub(repl, template).strip()
 
 
+def format_generate_slot_text(slot, pairs, templates):
+    eid = slot["EffectID"]
+    if eid == 0xFFFF:
+        return None
+    tmpl = templates["357"].get(eid)
+    if not tmpl:
+        return "防御力" if eid == 0 else f"効果コード {eid}"
+    txt = format_generate_text(tmpl, slot["Selectors"], pairs, code=eid)
+    if txt is None:
+        return None
+    txt = txt.strip()
+    return txt or None
+
+
 def render_effect_texts(item, templates):
-    g357 = templates["357"]
     pairs = item["generate_pairs"]
     out = []
     for slot in item["generate_slots"]:
-        eid = slot["EffectID"]
-        if eid == 0xFFFF:
-            continue
-        tmpl = g357.get(eid)
-        if not tmpl:
-            out.append("防御力" if eid == 0 else f"効果コード {eid}")
-            continue
-        txt = format_generate_text(tmpl, slot["Selectors"], pairs, code=eid)
-        if txt is None:
-            continue
-        txt = txt.strip()
+        txt = format_generate_slot_text(slot, pairs, templates)
         if txt:
             out.append(txt)
     return out
+
+
+def format_op_slot_text(eid, vals, templates):
+    if eid == 0xFFFF:
+        return None
+    # 職業別スキルレベル（effect 103）は「職業名 スキルレベル +N」で表示する
+    if eid == 103 and len(vals) >= 2 and 0 <= vals[1] < len(JOBS19):
+        return f"{JOBS19[vals[1]][0]} スキルレベル +{vals[0]}"
+    tmpl = templates["175"].get(eid)
+    if not tmpl:
+        return f"効果コード {eid}"
+    txt = format_unique_text(tmpl, vals, eid)
+    if txt is None:
+        return None
+    txt = txt.strip()
+    return txt or None
 
 
 def render_op_texts(item, templates):
-    g175 = templates["175"]
     out = []
     for uo in item["unique_ops"]:
-        eid = uo["EffectID"]
-        if eid == 0xFFFF:
-            continue
-        vals = uo["Values"]
-        # 職業別スキルレベル（effect 103）は「職業名 スキルレベル +N」で表示する
-        if eid == 103 and len(vals) >= 2 and 0 <= vals[1] < len(JOBS19):
-            lv = vals[0]
-            out.append(f"{JOBS19[vals[1]][0]} スキルレベル +{lv}")
-            continue
-        tmpl = g175.get(eid)
-        if not tmpl:
-            out.append(f"効果コード {eid}")
-            continue
-        txt = format_unique_text(tmpl, vals, eid)
-        if txt is None:
-            continue
-        txt = txt.strip()
+        txt = format_op_slot_text(uo["EffectID"], uo["Values"], templates)
         if txt:
             out.append(txt)
     return out
+
+
+def build_dev_detail(item, templates):
+    """開発者モードの詳細モーダル用データ（通常表示では見えない生値を含む）。"""
+    pairs = item["generate_pairs"]
+    gen = []
+    for slot in item["generate_slots"]:
+        txt = format_generate_slot_text(slot, pairs, templates)
+        gen.append([slot["Slot"], slot["EffectID"], slot["Selectors"], txt])
+    ops = []
+    for i, uo in enumerate(item["unique_ops"]):
+        eid = uo["EffectID"]
+        if eid == 0xFFFF:
+            continue
+        txt = format_op_slot_text(eid, uo["Values"], templates)
+        ops.append([i + 1, eid, uo["Values"], txt])
+    return {
+        "pairs": pairs,
+        "gen": gen,
+        "ops": ops,
+        "f": {
+            "lowAP": item["LowAP"],
+            "highAP": item["HighAP"],
+            "attackSpeed": item["AttackSpeed_raw"],
+            "attackRange": item["AttackRange"],
+            "sellingType": item["SellingType"],
+            "extraGrade": item["ExtraGrade"],
+            "itemEffect": item["ItemEffect"],
+            "genderByte": item["gender_byte"],
+            "reqStatus": item["RequiredStatus"],
+            "iconShape": item["ImageShapesIndex"],
+        },
+    }
 
 
 def _bullet_block(txt: str):
@@ -1216,6 +1251,7 @@ def generate(item_dat: Path, textdata: Path, smi: Path, itemtype: Path, template
 
     log("[3/6] 表示データ生成（アイテム + OPレコード）")
     site_items = [build_site_item(it, templates) for it in items]
+    dev_items = {str(it["Index"]): build_dev_detail(it, templates) for it in items}
     ops = parse_op_records(raw_item, templates)
     log(f"      アイテム {len(site_items)} 件 / オプション {len(ops)} 件")
 
@@ -1250,6 +1286,7 @@ def generate(item_dat: Path, textdata: Path, smi: Path, itemtype: Path, template
     html = template.read_text(encoding="utf-8")
     html = html.replace("/* BADGE_CSS_PLACEHOLDER */", badge_css)
     html = html.replace("/* RAW_DATA_PLACEHOLDER */", js_json(site_items))
+    html = html.replace("/* DEV_DATA_PLACEHOLDER */", js_json(dev_items))
     html = html.replace("/* OPS_DATA_PLACEHOLDER */", js_json(ops))
     html = html.replace("/* ICON_MAP_PLACEHOLDER */", js_json(icon_map))
     html = html.replace("/* ICON_BASE64_PLACEHOLDER */", js_json(icon_base64))

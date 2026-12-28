@@ -151,6 +151,17 @@ button,input,select{font-family:inherit}
 
 .header-counts{margin-left:auto; padding-bottom:10px; font-size:11.5px; color:var(--muted); white-space:nowrap}
 .header-counts strong{color:#f0dcae; font-size:13px}
+.dev-toggle{display:inline-flex; align-items:center; gap:6px; margin-left:10px; padding-bottom:10px; font-size:11px; color:var(--muted); cursor:pointer; user-select:none; white-space:nowrap}
+.dev-toggle input{position:absolute; opacity:0; width:0; height:0}
+.dev-switch{position:relative; display:inline-block; width:30px; height:16px; background:#151e2c; border:1px solid #34435c; border-radius:999px; transition:background .15s, border-color .15s; flex:none}
+.dev-switch::after{content:""; position:absolute; left:2px; top:2px; width:10px; height:10px; border-radius:50%; background:#7f8ca2; transition:left .15s, background .15s}
+.dev-toggle input:checked + .dev-switch{background:#2b2311; border-color:var(--accent)}
+.dev-toggle input:checked + .dev-switch::after{left:16px; background:#ffe6a8}
+.dev-toggle input:focus-visible + .dev-switch{outline:1px solid var(--accent); outline-offset:2px}
+.dev-label{font-size:10.5px; font-weight:700; letter-spacing:.08em}
+.dev-toggle input:checked ~ .dev-label{color:#ffe6a8}
+body.dev-mode .item-card{cursor:pointer}
+body.dev-mode .row-caret{visibility:hidden}
 
 main{max-width:1520px; margin:0 auto; padding:16px 20px 36px}
 .tab-panel{display:none}
@@ -392,6 +403,33 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
 }
 .modal-close{position:absolute; right:9px; top:7px; background:none; border:0; color:#a9b4c7; font-size:25px; line-height:1; cursor:pointer; padding:2px 6px}
 .modal-close:hover{color:#ffe6a8}
+#itemModal{z-index:950}
+.dev-panel{max-width:1000px; padding:18px 20px 22px}
+.dev-head{display:flex; gap:14px; align-items:flex-start; margin-bottom:10px; padding-right:26px}
+.dev-head-text{min-width:0; flex:1}
+.dev-id{font-size:10.5px; color:var(--muted); letter-spacing:.05em}
+.dev-name{margin:2px 0 5px; font-size:19px; color:#ffe1a1; line-height:1.3; word-break:break-word}
+.dev-chips{display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:5px}
+.dev-meta{display:flex; flex-wrap:wrap; gap:3px 13px; font-size:11.5px; color:var(--muted)}
+.dev-meta b{color:#f0dcae; font-weight:600}
+.dev-sec{margin-top:14px; padding-top:12px; border-top:1px solid #263142}
+.dev-sec h3{margin:0 0 7px; font-size:13px; color:#ffe1a1}
+.dev-note{font-size:11px; color:#93a3ba; margin:0 0 7px; line-height:1.6}
+.dev-normal .tooltip-frame{padding:10px 14px}
+.dev-slot-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:9px}
+.dev-slot{background:#0d131c; border:1px solid #2b3a4f; border-radius:8px; padding:8px 10px}
+.dev-slot.empty{opacity:.6; border-style:dashed}
+.dev-slot-head{display:flex; justify-content:space-between; gap:8px; font-size:10.5px; color:#9fb0c8; margin-bottom:3px}
+.dev-slot-text{font-size:12.5px; color:#f2ebd8; line-height:1.55; white-space:pre-wrap; word-break:break-word; font-weight:600}
+.dev-slot.empty .dev-slot-text{font-weight:400; color:#8e99ab}
+.dev-slot-raw{margin-top:4px; font-family:Consolas,monospace; font-size:10.5px; color:#a9b8cd; line-height:1.5; word-break:break-word}
+.dev-fgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:7px}
+.dev-fcard{background:#0d131c; border:1px solid #263142; border-radius:8px; padding:6px 10px}
+.dev-fcard .l{font-size:10.5px; color:#9fb0c8; margin-bottom:1px}
+.dev-fcard .v{font-size:12.5px; color:#f2ebd8; white-space:pre-wrap; word-break:break-word}
+.dev-raw{margin-top:14px}
+.dev-raw summary{cursor:pointer; color:#cfd9ea; font-size:12px}
+.dev-raw pre{margin:7px 0 0; max-height:260px; overflow:auto; font-family:Consolas,monospace; font-size:11px; line-height:1.55; color:#a9b8cd; background:#080c12; border:1px solid #223047; border-radius:6px; padding:8px 10px; white-space:pre}
 
 /* ===== Pagination ===== */
 .pagination{display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-top:14px}
@@ -426,6 +464,8 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
 @media (max-width:900px){
   .site-header{padding:12px 14px 0}
   .header-counts{margin-left:0; padding-bottom:8px}
+  .dev-toggle{margin-left:auto; padding-bottom:8px}
+  .dev-panel{padding:14px 12px 18px}
   .main-tabs{order:3; width:100%; margin-left:0}
   .main-tab-btn{flex:1; padding:9px 10px}
   main{padding:12px 10px 28px}
@@ -468,6 +508,11 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
     <button class="feature-tab-btn" id="btnFeatures" type="button">特徴</button>
   </nav>
   <div class="header-counts" id="headerCounts"></div>
+  <label class="dev-toggle" title="開発者モード: オンにするとリスト・カードのクリックで詳細モーダルを開きます">
+    <input type="checkbox" id="devToggle" aria-label="開発者モード">
+    <span class="dev-switch" aria-hidden="true"></span>
+    <span class="dev-label">DEV</span>
+  </label>
 </header>
 
 <main>
@@ -638,6 +683,14 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
   <div class="muted">Site icon: “locked-chest” by <a href="https://game-icons.net/1x1/lorc/locked-chest.html" target="_blank" rel="noopener">Lorc, game-icons.net</a> (CC BY 3.0), recoloured.</div>
 </footer>
 
+<div id="itemModal" class="modal dev-modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel dev-panel" role="dialog" aria-modal="true" aria-label="アイテム詳細（開発者モード）">
+    <button type="button" class="modal-close" data-close="1" aria-label="閉じる">×</button>
+    <div id="itemModalBody"></div>
+  </div>
+</div>
+
 <div id="featureModal" class="modal feature-modal" hidden>
   <div class="modal-backdrop" data-close="1"></div>
   <div class="modal-panel feature-panel" role="dialog" aria-modal="true" aria-label="OutLawStone の特徴">
@@ -755,6 +808,7 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
 <script>
 "use strict";
 const ITEMS = /* RAW_DATA_PLACEHOLDER */;
+const DEV = /* DEV_DATA_PLACEHOLDER */;
 const OPS = /* OPS_DATA_PLACEHOLDER */;
 const ICON_MAP = /* ICON_MAP_PLACEHOLDER */;
 const ICON_BASE64 = /* ICON_BASE64_PLACEHOLDER */;
@@ -810,6 +864,7 @@ const state = {
   q: "", type: "", job: "", jobAll: false, gender: "", req: "", reqMin: false, drop: "",
   limit: "", quick: "",
   page: 1, pageSize: 50, view: "card", sortKey: "id", sortAsc: true,
+  dev: false,
   opQ: "", opView: "table", opPage: 1, opPageSize: 50
 };
 const itemById = {};
@@ -1095,9 +1150,201 @@ document.getElementById("btnFeatures").addEventListener("click", openFeatureModa
 featureModal.addEventListener("click", e => {
   if (e.target.closest("[data-close]")) closeFeatureModal();
 });
+/* ============================================================
+   開発者モード アイテム詳細モーダル
+   ============================================================ */
+const itemModal = document.getElementById("itemModal");
+const itemModalBody = document.getElementById("itemModalBody");
+let lastDetailFocus = null;
+
+function devHex(n, digits) {
+  return "0x" + Number(n).toString(16).toUpperCase().padStart(digits, "0");
+}
+function devDash(v) {
+  return (v === 0 || v === 0xFFFF) ? "—" : String(v);
+}
+function devPair(p) {
+  if (!p) return "—";
+  return p[0] === p[1] ? String(p[0]) : `${p[0]}~${p[1]}`;
+}
+function devCard(label, value) {
+  return `<div class="dev-fcard"><div class="l">${escapeHtml(label)}</div><div class="v">${escapeHtml(value)}</div></div>`;
+}
+
+function buildItemDetailHtml(it) {
+  const d = DEV[String(it.id)] || { pairs: [[0, 0], [0, 0]], gen: [], ops: [], f: {} };
+  const f = d.f || {};
+  const pairs = d.pairs || [[0, 0], [0, 0]];
+  const limits = it.limits || [];
+
+  const chips = [
+    `<span class="type-chip">${escapeHtml(it.typeName)}</span>`,
+    it.gender && GENDER_META[it.gender] ? `<span class="gender-badge g-${it.gender}">${escapeHtml(GENDER_META[it.gender].label)}</span>` : "",
+    ...limits.map(c => LIMIT_META[c] ? `<span class="lim-badge lim-${c}">${escapeHtml(LIMIT_META[c].label)}</span>` : "")
+  ].join("");
+
+  // 基本オプション（GenerateData 4枠）
+  const genBySlot = {};
+  (d.gen || []).forEach(g => { genBySlot[g[0]] = g; });
+  let genCards = "";
+  for (let n = 1; n <= 4; n++) {
+    const g = genBySlot[n];
+    if (!g) {
+      genCards += `<div class="dev-slot empty"><div class="dev-slot-head"><span>枠 ${n}</span><span>空き</span></div><div class="dev-slot-text">空き（EffectID 0xFFFF）</div></div>`;
+      continue;
+    }
+    const [slot, eid, sels, text] = g;
+    genCards += `<div class="dev-slot">
+      <div class="dev-slot-head"><span>枠 ${slot}</span><span>EffectID ${eid}（${devHex(eid, 4)}）</span></div>
+      <div class="dev-slot-text">${escapeHtml(text == null ? "（表示なし）" : text)}</div>
+      <div class="dev-slot-raw">selector (${sels.join(", ")})</div>
+    </div>`;
+  }
+
+  // ユニークオプション（UniqueOP 6枠）
+  const opsBySlot = {};
+  (d.ops || []).forEach(o => { opsBySlot[o[0]] = o; });
+  let opCards = "";
+  for (let n = 1; n <= 6; n++) {
+    const o = opsBySlot[n];
+    if (!o) {
+      opCards += `<div class="dev-slot empty"><div class="dev-slot-head"><span>枠 ${n}</span><span>空き</span></div><div class="dev-slot-text">空き（EffectID 0xFFFF）</div></div>`;
+      continue;
+    }
+    const [slot, eid, vals, text] = o;
+    const raw = vals.map((v, i) => `値${i + 1}: ${v === -1 ? "—" : v}`).join(" / ");
+    opCards += `<div class="dev-slot">
+      <div class="dev-slot-head"><span>枠 ${slot}</span><span>EffectID ${eid}（${devHex(eid, 4)}）</span></div>
+      <div class="dev-slot-text">${escapeHtml(text == null ? "（表示なし）" : text)}</div>
+      <div class="dev-slot-raw">${escapeHtml(raw)}</div>
+    </div>`;
+  }
+
+  // 基本ステータス・隠し数値
+  const reqLabels = ["力", "敏捷", "健康", "知恵", "知識", "カリスマ", "幸運"];
+  const reqStatus = Array.isArray(f.reqStatus) && f.reqStatus.length
+    ? f.reqStatus.map((v, i) => `${reqLabels[i] || ("#" + (i + 1))} ${v}`).join(" / ")
+    : "—";
+  const extraGrade = (f.extraGrade === undefined || f.extraGrade === 65535)
+    ? "—（0xFFFF）"
+    : `${f.extraGrade}${EXTRA_LABELS[f.extraGrade] ? "（" + EXTRA_LABELS[f.extraGrade] + "）" : ""}`;
+  const speed = (!f.attackSpeed || f.attackSpeed === 0xFFFF)
+    ? "—"
+    : `${f.attackSpeed}（${(f.attackSpeed / 100).toFixed(2)} 秒）`;
+  const jobCount = (it.jobs || []).length;
+  const iconShape = (f.iconShape === undefined || f.iconShape === 0xFFFF) ? "—（0xFFFF）" : String(f.iconShape);
+  const statCards = [
+    devCard("耐久値", String(it.durable)),
+    devCard("攻撃力 Low", devDash(f.lowAP)),
+    devCard("攻撃力 High", devDash(f.highAP)),
+    devCard("攻撃速度", speed),
+    devCard("射程", devDash(f.attackRange)),
+    devCard("価格", `${fmtInt(it.price)} G`),
+    devCard("販売タイプ", f.sellingType === undefined ? "—" : String(f.sellingType)),
+    devCard("スタック上限", String(it.stack)),
+    devCard("DropLv", String(it.dropLv)),
+    devCard("ドロップ係数", String(it.dropCoef)),
+    devCard("ExtraGrade", extraGrade),
+    devCard("ItemEffect", f.itemEffect === 616 ? "616（朱洛星）" : String(f.itemEffect ?? 0)),
+    devCard("種別ID", String(it.type)),
+    devCard("アイコン形状ID", iconShape),
+    devCard("性別バイト（生値）", f.genderByte === undefined ? "—" : devHex(f.genderByte, 2)),
+    devCard("要求Lv", String(it.reqLv)),
+    devCard("要求能力値（生値）", reqStatus),
+    devCard("使用可能職業", `${jobCount}/19`)
+  ].join("");
+
+  // 制限・フラグ
+  const flagCards = [
+    ...LIMIT_ORDER.map(code => devCard(LIMIT_META[code].label, limits.includes(code) ? "あり" : "なし")),
+    devCard("装備数制限", it.wearLimit ? `0/${it.wearLimit}` : "なし"),
+    devCard("性別制限", it.gender && GENDER_META[it.gender] ? GENDER_META[it.gender].label : "なし"),
+    devCard("シェラ", it.shura ? "あり" : "なし"),
+    devCard("例外アイテム", it.exception ? "あり" : "なし")
+  ].join("");
+
+  return `
+    <div class="dev-head">
+      ${iconHtml(it, true)}
+      <div class="dev-head-text">
+        <div class="dev-id">ID ${it.id} ・ 開発者モード詳細</div>
+        <div class="dev-name">${escapeHtml(it.name)}</div>
+        <div class="dev-chips">${chips}</div>
+        <div class="dev-meta">
+          <span>耐久値 <b>${it.durable}</b></span>
+          <span>DropLv <b>${it.dropLv}</b></span>
+          <span>ドロップ係数 <b>${it.dropCoef}</b></span>
+          <span>価格 <b>${fmtInt(it.price)} G</b></span>
+          <span>基本Opt <b>${(d.gen || []).length}</b> / ユニークOpt <b>${(d.ops || []).length}</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dev-sec">
+      <h3>通常表示（カード／折りたたみ内容）</h3>
+      <div class="dev-normal">${tooltipFrameHtml(it)}</div>
+    </div>
+
+    <div class="dev-sec">
+      <h3>基本オプション（GenerateData 4枠）</h3>
+      <div class="dev-note">selector は値ペアの番号（0/1）。値ペア0: ${escapeHtml(devPair(pairs[0]))} ／ 値ペア1: ${escapeHtml(devPair(pairs[1]))}</div>
+      <div class="dev-slot-grid">${genCards}</div>
+    </div>
+
+    <div class="dev-sec">
+      <h3>ユニークオプション（UniqueOP 6枠）</h3>
+      <div class="dev-note">生値は符号付き16bit。値の -1 は未使用スロットとして「—」表示。</div>
+      <div class="dev-slot-grid">${opCards}</div>
+    </div>
+
+    <div class="dev-sec">
+      <h3>基本ステータス・隠し数値</h3>
+      <div class="dev-fgrid">${statCards}</div>
+    </div>
+
+    <div class="dev-sec">
+      <h3>制限・フラグ</h3>
+      <div class="dev-fgrid">${flagCards}</div>
+    </div>
+
+    <details class="dev-raw">
+      <summary>DEVデータ（JSON）</summary>
+      <pre>${escapeHtml(JSON.stringify(d, null, 1))}</pre>
+    </details>`;
+}
+
+function openItemDetail(it) {
+  lastDetailFocus = document.activeElement;
+  itemModalBody.innerHTML = buildItemDetailHtml(it);
+  itemModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  itemModal.querySelector(".modal-close").focus();
+}
+function closeItemDetail() {
+  if (itemModal.hidden) return;
+  itemModal.hidden = true;
+  document.body.style.overflow = featureModal.hidden ? "" : "hidden";
+  if (lastDetailFocus && lastDetailFocus.focus) { try { lastDetailFocus.focus(); } catch (e) {} }
+}
+itemModal.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeItemDetail();
+});
+
+function setDevMode(on, persist) {
+  state.dev = !!on;
+  const t = document.getElementById("devToggle");
+  if (t) t.checked = state.dev;
+  document.body.classList.toggle("dev-mode", state.dev);
+  if (!state.dev && !itemModal.hidden) closeItemDetail();
+  if (persist) {
+    try { localStorage.setItem("outlaw_dev", state.dev ? "1" : "0"); } catch (e) {}
+  }
+}
+
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!featureModal.hidden) closeFeatureModal();
+  if (!itemModal.hidden) closeItemDetail();
+  else if (!featureModal.hidden) closeFeatureModal();
 });
 
 /* ============================================================
@@ -1459,6 +1706,7 @@ function initEvents() {
   document.getElementById("pageSize").addEventListener("change", e => { state.pageSize = Number(e.target.value); state.page = 1; renderItems(); });
   document.getElementById("btnList").addEventListener("click", () => setView("list"));
   document.getElementById("btnCard").addEventListener("click", () => setView("card"));
+  document.getElementById("devToggle").addEventListener("change", e => setDevMode(e.target.checked, true));
 
   // Limit legend
   document.getElementById("limitLegendItems").addEventListener("click", e => {
@@ -1491,7 +1739,8 @@ function initEvents() {
       renderItems();
     });
   });
-  // リスト行クリック → 行直下の詳細を折りたたみ展開（カードはクリック無反応）
+  // 通常時: リスト行クリックで行直下の詳細を折りたたみ展開（カードは無反応）
+  // DEV時: リスト・カードのクリックで詳細モーダルを開く
   function toggleRowDetail(row) {
     const detail = row.nextElementSibling;
     if (!detail || !detail.classList.contains("detail-row")) return;
@@ -1514,6 +1763,8 @@ function initEvents() {
     // 文字列をドラッグ選択している最中のクリックでは開閉しない
     const sel = window.getSelection ? String(window.getSelection()) : "";
     if (sel.length) return;
+    const it = itemById[row.dataset.id];
+    if (state.dev) { if (it) openItemDetail(it); return; }
     toggleRowDetail(row);
   });
   tableBody.addEventListener("keydown", e => {
@@ -1521,7 +1772,18 @@ function initEvents() {
     const row = e.target.closest("tr.item-row");
     if (!row) return;
     e.preventDefault();
+    const it = itemById[row.dataset.id];
+    if (state.dev) { if (it) openItemDetail(it); return; }
     toggleRowDetail(row);
+  });
+  document.getElementById("cardView").addEventListener("click", e => {
+    if (!state.dev) return;
+    const card = e.target.closest(".item-card");
+    if (!card) return;
+    const sel = window.getSelection ? String(window.getSelection()) : "";
+    if (sel.length) return;
+    const it = itemById[card.dataset.id];
+    if (it) openItemDetail(it);
   });
   // Pagination
   document.getElementById("pagination").addEventListener("click", e => {
@@ -1569,6 +1831,9 @@ function init() {
   document.getElementById("headerCounts").innerHTML = `アイテム <strong>${fmtInt(META.itemCount)}</strong>件 ・ オプション <strong>${fmtInt(META.opCount)}</strong>件`;
   document.getElementById("footerInfo").innerHTML = META.footer || "";
 
+  let savedDev = false;
+  try { savedDev = localStorage.getItem("outlaw_dev") === "1"; } catch (e) {}
+  setDevMode(savedDev, false);
   populateSelects();
   restoreStateFromUrl();
   buildLimitLegend();
