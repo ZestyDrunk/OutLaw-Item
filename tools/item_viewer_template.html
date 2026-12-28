@@ -423,6 +423,8 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
 .dev-slot-text{font-size:12.5px; color:#f2ebd8; line-height:1.55; white-space:pre-wrap; word-break:break-word; font-weight:600}
 .dev-slot.empty .dev-slot-text{font-weight:400; color:#8e99ab}
 .dev-slot-raw{margin-top:4px; font-family:Consolas,monospace; font-size:10.5px; color:#a9b8cd; line-height:1.5; word-break:break-word}
+.dev-subh{margin:10px 0 5px; font-size:11px; font-weight:700; color:#b9c7dc; letter-spacing:.02em; line-height:1.5; word-break:break-word}
+.dev-subh:first-child{margin-top:0}
 .dev-fgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:7px}
 .dev-fcard{background:#0d131c; border:1px solid #263142; border-radius:8px; padding:6px 10px}
 .dev-fcard .l{font-size:10.5px; color:#9fb0c8; margin-bottom:1px}
@@ -1170,6 +1172,74 @@ function devPair(p) {
 function devCard(label, value) {
   return `<div class="dev-fcard"><div class="l">${escapeHtml(label)}</div><div class="v">${escapeHtml(value)}</div></div>`;
 }
+function devRaw(v) {
+  if (v === undefined || v === null) return "—";
+  return v === 0xFFFF ? "65535（0xFFFF）" : String(v);
+}
+function devYes(b) { return b ? "あり" : "なし"; }
+
+const ATTR_FLAGS = [
+  [0, "isCanNotDropItem（破棄不可）"],
+  [1, "isDurabilityToUseCount（耐久値を使用回数に変換）"],
+  [2, "isUseToItem（アイテムに使用）"],
+  [3, "isUseToCharacter（キャラクターに使用）"],
+  [4, "isCanNotSelllItem（売却不可）"],
+  [5, "isCanUseCorpseStatus（死亡後も使用可能）"],
+  [6, "isUseToCorpse（死体に使用）"],
+  [7, "isEquipableToBelt（ベルト装着可）"],
+  [8, "isCanNotUseableItem（使用不可）"],
+  [12, "isCanNotStoreBank（銀行不可）"],
+  [13, "isCanNotDestroyItem（破壊不可）"],
+  [14, "isCanNotTradeItem（取引不可）"],
+  [15, "isExclusiveToNormalItem（ノーマル専用）"],
+  [16, "isExclusiveToUniqueItem（ユニーク専用）"],
+  [17, "isDestroyRingAtFailedEnchant（エンチャ失敗で指輪破壊）"],
+  [18, "isUpgradePrefixLevel（接頭辞レベル上昇）"],
+  [19, "isBadge（バッジアイテム）"],
+  [20, "isEffectInInventoryItem（インベントリ内効果）"],
+  [21, "isCanNotOwnSameItem（同種同時所持不可）"],
+  [22, "isGuildBattleItem（ギルド戦アイテム）"],
+  [23, "isRequireSaveUseLog（使用ログ必須）"],
+  [24, "isDXItem（DXアイテム）"],
+  [25, "isBeginnerItem（初心者用）"],
+  [26, "isExtraItem（EXTRAアイテム）"],
+  [27, "isMagicCarpetEmblem（カーペットエンブレム）"],
+  [28, "isMergeToCarpetEmblem（カーペットエンブレムにマージ）"],
+  [29, "isUseAbleBulletSubstituteArrow（弾丸代用可）"],
+  [30, "isUseSpecialPrice（特殊価格）"],
+  [31, "isUseToMiniPet（ミニペットに使用可）"]
+];
+const FLAGS340_FLAGS = [
+  [0, "isDestroyWhenMoveField（移動時に破壊）"],
+  [1, "isBuyOnlyGuildMaster（ギルドマスターのみ購入可）"],
+  [2, "isUseOnlyGuildMaster（ギルドマスターのみ使用可）"],
+  [3, "isUseAbleByThrowPotionSkill（投擲ポーションスキルで使用可）"],
+  [4, "isUseAbleByThrowFlowerSkill（投擲フラワースキルで使用可）"],
+  [5, "isUseAbleByThrowDrugSkill（投擲ドラッグスキルで使用可）"],
+  [6, "isUseAbleByThrowCandySkill（投擲キャンディスキルで使用可）"],
+  [7, "isUltimate（ULTIMATEアイテム）"],
+  [8, "isBlockToEnchant（エンチャント不可）"],
+  [9, "isBlockToFeedPet（ペットに餌付け不可）"],
+  [10, "isFreeTeleport（無料テレポート）"],
+  [11, "isRequestSummonCarpet（カーペット召喚依頼）"],
+  [12, "isCanSummonMagicCarpet（マジックカーペット召喚可）"],
+  [13, "RemeberPlace0（場所記憶0）"],
+  [14, "RemeberPlace1（場所記憶1）"],
+  [15, "RemeberPlace2（場所記憶2）"],
+  [16, "isAddEntryGuildDungeon（ギルドダンジョン入場追加）"],
+  [17, "isAddGetMysticStone（神秘石追加獲得）"],
+  [18, "isAddGetTantalissRelic（タンタリス遺物追加獲得）"],
+  [19, "isIgnoreGuildHallLevelForEntryTantalisExile（ギルドホールレベル無視でタンタリス遺跡入場）"],
+  [20, "isInfinitySeriousUpgradeChanceUp（無限強化確率上昇）"],
+  [21, "isRequireLogWithGuildInfo（ログにギルド情報必須）"],
+  [22, "isFreePastPortal（無料パストポータル）"],
+  [23, "isHalfPastPortal（半額パストポータル）"],
+  [24, "isExcludeExpBonus（EXPボーナス対象外）"],
+  [28, "isEternalItem（エターナルアイテム）"],
+  [29, "isEternalItemUpgradeNotPenalty（エターナル強化ペナルティなし）"],
+  [30, "isUpgradeMaterials（強化素材アイテム）"],
+  [31, "isItemNotUsePet（ペットに使用不可）"]
+];
 
 function buildItemDetailHtml(it) {
   const d = DEV[String(it.id)] || { pairs: [[0, 0], [0, 0]], gen: [], ops: [], f: {} };
@@ -1220,55 +1290,153 @@ function buildItemDetailHtml(it) {
     </div>`;
   }
 
-  // 基本ステータス・隠し数値
+  // item.dat 全フィールド
   const reqLabels = ["力", "敏捷", "健康", "知恵", "知識", "カリスマ", "幸運"];
   const reqStatus = Array.isArray(f.reqStatus) && f.reqStatus.length
     ? f.reqStatus.map((v, i) => `${reqLabels[i] || ("#" + (i + 1))} ${v}`).join(" / ")
     : "—";
   const extraGrade = (f.extraGrade === undefined || f.extraGrade === 65535)
-    ? "—（0xFFFF）"
+    ? "65535（0xFFFF）"
     : `${f.extraGrade}${EXTRA_LABELS[f.extraGrade] ? "（" + EXTRA_LABELS[f.extraGrade] + "）" : ""}`;
-  const speed = (!f.attackSpeed || f.attackSpeed === 0xFFFF)
+  const speedTxt = f.attackSpeed === undefined
     ? "—"
-    : `${f.attackSpeed}（${(f.attackSpeed / 100).toFixed(2)} 秒）`;
+    : `${f.attackSpeed}${(f.attackSpeed !== 0 && f.attackSpeed !== 0xFFFF) ? `（${(f.attackSpeed / 100).toFixed(2)} 秒）` : ""}`;
   const jobCount = (it.jobs || []).length;
-  const iconShape = (f.iconShape === undefined || f.iconShape === 0xFFFF) ? "—（0xFFFF）" : String(f.iconShape);
-  const statCards = [
-    devCard("耐久値", String(it.durable)),
-    devCard("攻撃力 Low", devDash(f.lowAP)),
-    devCard("攻撃力 High", devDash(f.highAP)),
-    devCard("攻撃速度", speed),
-    devCard("射程", devDash(f.attackRange)),
-    devCard("価格", `${fmtInt(it.price)} G`),
-    devCard("販売タイプ", f.sellingType === undefined ? "—" : String(f.sellingType)),
-    devCard("スタック上限", String(it.stack)),
-    devCard("DropLv", String(it.dropLv)),
-    devCard("ドロップ係数", String(it.dropCoef)),
-    devCard("ExtraGrade", extraGrade),
-    devCard("ItemEffect", f.itemEffect === 616 ? "616（朱洛星）" : String(f.itemEffect ?? 0)),
-    devCard("種別ID", String(it.type)),
-    devCard("アイコン形状ID", iconShape),
-    devCard("性別バイト（生値）", f.genderByte === undefined ? "—" : devHex(f.genderByte, 2)),
-    devCard("要求Lv", String(it.reqLv)),
-    devCard("要求能力値（生値）", reqStatus),
-    devCard("使用可能職業", `${jobCount}/19`)
+  const questRaw = Number(f.questRaw ?? 0) & 0xFFFF;
+  const questKind = questRaw & 3;
+  const questIndex = questRaw >> 2;
+
+  const basicRawCards = [
+    devCard("ID (+0 u32)", String(it.id)),
+    devCard("名称 (+4〜53 50B)", it.name),
+    devCard("OwnerGuild (+54〜71 18B)", f.ownerGuild ? f.ownerGuild : "（空）"),
+    devCard("CommentAddress (+72 u32)", devRaw(f.commentAddress)),
+    devCard("Type 種別ID (+76 u16)", String(it.type)),
+    devCard("種別名", it.typeName),
+    devCard("EnableJob (+78〜95 18B)", String(f.enableJob ?? "")),
+    devCard("性別制限（派生）", it.gender && GENDER_META[it.gender] ? GENDER_META[it.gender].label : "なし"),
+    devCard("性別バイト (+356 下位8bit)", devHex(f.genderByte ?? 0, 2)),
+    devCard("RequiredLevel 要求Lv (+120 u16)", String(it.reqLv)),
+    devCard("RequiredStatus 要求能力値 (+122〜135 7×u16)", reqStatus),
+    devCard("EquipAbleJobMask 職業マスク (+358 u32)", devHex(f.jobMask ?? 0, 8)),
+    devCard("使用可能職業（性別適用後）", `${jobCount}/19`),
+    devCard("QuestRaw (+144 u16)", `${devRaw(questRaw)}（${devHex(questRaw, 4)}）`),
+    devCard("questKind (+144 下位2bit)", String(questKind)),
+    devCard("questIndex (+144 上位14bit)", String(questIndex))
   ].join("");
 
-  // 制限・フラグ
+  const combatRawCards = [
+    devCard("m_aValue[0] (+150〜153)", `${pairs[0][0]}, ${pairs[0][1]}`),
+    devCard("m_aValue[1] (+154〜157)", `${pairs[1][0]}, ${pairs[1][1]}`),
+    devCard("GenerateData[4] (+158〜197)", `使用 ${(d.gen || []).length}/4（上の基本オプション参照）`),
+    devCard("UniqueOP[6] (+198〜305)", `使用 ${(d.ops || []).length}/6（上のユニークオプション参照）`),
+    devCard("Durable 耐久値 (+112 u16)", String(it.durable)),
+    devCard("LowAP 攻撃力Low (+108 u16)", devRaw(f.lowAP)),
+    devCard("HighAP 攻撃力High (+110 u16)", devRaw(f.highAP)),
+    devCard("AttackSpeed_raw (+106 u16)", speedTxt),
+    devCard("AttackRange 射程 (+102 u16)", devRaw(f.attackRange)),
+    devCard("DamageRange (+104 u16)", devRaw(f.damageRange)),
+    devCard("BasePrice 価格 (+96 u32)", `${fmtInt(it.price)} G`),
+    devCard("SellingType (+100 u16)", devRaw(f.sellingType)),
+    devCard("PriceValue (+306 u16)", devRaw(f.priceValue)),
+    devCard("StackLimit スタック上限 (+146 u16)", String(it.stack)),
+    devCard("DropLevel (+148 u16)", String(it.dropLv)),
+    devCard("CorrectDropChance (+330 u16)", String(it.dropCoef)),
+    devCard("ExtraGrade (+334 u16)", extraGrade),
+    devCard("BaseItem (+332 u16)", devRaw(f.baseItem)),
+    devCard("PaletteIndex (+326 u16)", devRaw(f.paletteIndex)),
+    devCard("BoostDurability (+328 u16)", devRaw(f.boostDurability)),
+    devCard("ItemEffect (+372 u16)", f.itemEffect === 616 ? "616（朱洛星）" : devRaw(f.itemEffect)),
+    devCard("EquipUseLimitValue (+114 u16)", devRaw(f.equipUseLimitValue)),
+    devCard("EquipUseLimitContents (+116 u16)", devRaw(f.equipUseLimitContents)),
+    devCard("EquipUseLimitMethod (+118 u16)", devRaw(f.equipUseLimitMethod))
+  ].join("");
+
+  const extraRawCards = [
+    devCard("RequireAllignment (+136 u16)", devRaw(f.requireAllignment)),
+    devCard("IconShape (+138 u16)", devRaw(f.iconShape)),
+    devCard("FieldShape (+140 u16)", devRaw(f.fieldShape)),
+    devCard("EquippedShape (+142 u16)", devRaw(f.equippedShape)),
+    devCard("ExpireYear (+312 u16)", devRaw(f.expireYear)),
+    devCard("ExpireMonth (+314 u16)", devRaw(f.expireMonth)),
+    devCard("ExpireDay (+316 u16)", devRaw(f.expireDay)),
+    devCard("ExpireHour (+318 u16)", devRaw(f.expireHour)),
+    devCard("EnchantMinChance (+320 u16)", devRaw(f.enchantMinChance)),
+    devCard("EnchantMaxChance (+322 u16)", devRaw(f.enchantMaxChance)),
+    devCard("EnchantLimitPrefixDiscernmentCode (+324 u16)", devRaw(f.enchantLimitPrefixCode)),
+    devCard("PremiumLevel (+336 u16)", devRaw(f.premiumLevel)),
+    devCard("IsIDPublicItem (+338 u16)", devRaw(f.isIdPublicItem)),
+    devCard("IsExceptionItem (+344 BOOL)", it.exception ? "1（例外アイテム）" : "0"),
+    devCard("PremiumItemLevelForWithdraw (+348 u16)", devRaw(f.premiumItemLevelForWithdraw)),
+    devCard("CompulsionColorizeEffect (+350 u8)", devRaw(f.compulsionColorize)),
+    devCard("CoolTimeIndex (+351 u8)", devRaw(f.coolTimeIndex)),
+    devCard("CoolTimeSecond (+352 u16)", devRaw(f.coolTimeSecond)),
+    devCard("NextEternalItemSerial (+354 u16)", devRaw(f.nextEternalItemSerial)),
+    devCard("GenderWord (+356 u16)", devHex(f.genderWord ?? 0, 4)),
+    devCard("UpgradePenaltyItemSerial (+362 u16)", devRaw(f.upgradePenaltyItemSerial)),
+    devCard("UpgradeWordA (+364 u16)", devHex(f.upgradeA ?? 0, 4)),
+    devCard("UpgradeWordB (+366 u16)", devHex(f.upgradeB ?? 0, 4)),
+    devCard("MoveFieldSerial (+368 u16)", devRaw(f.moveFieldSerial)),
+    devCard("RequireMaxLevel (+370 u16)", devRaw(f.requireMaxLevel)),
+    devCard("GvgWord (+374 u16)", devHex(f.gvgWord ?? 0, 4)),
+    devCard("attr (+308 u32)", devHex(f.attr ?? 0, 8)),
+    devCard("flags (+340 u32)", devHex(f.flags ?? 0, 8)),
+    devCard("Dummy[50] (+376〜425)", "01 00 00 …（全件固定）")
+  ].join("");
+
+  // 制限・フラグ（派生 + 全ビットフィールド展開）
   const attr = Number(f.attr ?? 0) >>> 0;
   const flags = Number(f.flags ?? 0) >>> 0;
+  const gw = Number(f.genderWord ?? 0) & 0xFFFF;
+  const upA = Number(f.upgradeA ?? 0) & 0xFFFF;
+  const upB = Number(f.upgradeB ?? 0) & 0xFFFF;
+  const gvgW = Number(f.gvgWord ?? 0) & 0xFFFF;
   const badgeLabel = anim => anim && IBADGE_META[anim] ? IBADGE_META[anim].label : "なし";
   const flagCards = [
     ...LIMIT_ORDER.map(code => devCard(LIMIT_META[code].label, limits.includes(code) ? "あり" : "なし")),
-    devCard("DX", ((attr >> 24) & 1) ? "あり" : "なし"),
-    devCard("ULTIMATE", ((flags >> 7) & 1) ? "あり" : "なし"),
-    devCard("EXTRA", ((attr >> 26) & 1) ? "あり" : "なし"),
+    devCard("DX", devYes((attr >> 24) & 1)),
+    devCard("ULTIMATE", devYes((flags >> 7) & 1)),
+    devCard("EXTRA", devYes((attr >> 26) & 1)),
     devCard("アイコンバッジ左上", badgeLabel(it.tl)),
     devCard("アイコンバッジ右下", badgeLabel(it.br)),
     devCard("装備数制限", it.wearLimit ? `0/${it.wearLimit}` : "なし"),
     devCard("性別制限", it.gender && GENDER_META[it.gender] ? GENDER_META[it.gender].label : "なし"),
     devCard("朱洛星", it.shura ? "あり" : "なし"),
     devCard("例外アイテム", it.exception ? "あり" : "なし")
+  ].join("");
+  const attrBitCards = ATTR_FLAGS.map(([bit, label]) => devCard(`${label}（bit${bit}）`, devYes((attr >> bit) & 1))).join("") +
+    devCard("premiumLevel（bit9-11 3bit値）", String((attr >> 9) & 7));
+  const flagsBitCards = FLAGS340_FLAGS.map(([bit, label]) => devCard(`${label}（bit${bit}）`, devYes((flags >> bit) & 1))).join("") +
+    devCard("WearLimit 装備数制限（bit25-27 3bit値）", String((flags >> 25) & 7));
+  const word356Cards = [
+    devCard("EternalItemCurrentLevel（bit0-3）", String(gw & 0xF)),
+    devCard("IsMaleJobEquipAble（bit4）", devYes((gw >> 4) & 1)),
+    devCard("IsFemaleJobEquipAble（bit5）", devYes((gw >> 5) & 1)),
+    devCard("UpgradeBaseSuccessPercent（bit6-12）", String((gw >> 6) & 0x7F)),
+    devCard("IsOccurEatPotionEffect（bit13）", devYes((gw >> 13) & 1)),
+    devCard("IsUseShop（bit14）", devYes((gw >> 14) & 1)),
+    devCard("IsUseBank（bit15）", devYes((gw >> 15) & 1))
+  ].join("");
+  const word364Cards = [
+    devCard("UpgradeMaterialsSuccessPercent（bit0-6）", String(upA & 0x7F)),
+    devCard("UpgradeCosmicPowerSuccessPercent（bit7-13）", String((upA >> 7) & 0x7F)),
+    devCard("IsNotConsume（bit14）", devYes((upA >> 14) & 1)),
+    devCard("IsUseItemAfterTransformation（bit15）", devYes((upA >> 15) & 1))
+  ].join("");
+  const word366Cards = [
+    devCard("ItemRebirthCount（bit0-3）", String(upB & 0xF)),
+    devCard("LimitUpgradeRingOfInfinity（bit4-8）", String((upB >> 4) & 0x1F)),
+    devCard("IsRingOfInfinity（bit9）", devYes((upB >> 9) & 1)),
+    devCard("IsUseToEnemy（bit10）", devYes((upB >> 10) & 1)),
+    devCard("IsUseAfterWear（bit11）", devYes((upB >> 11) & 1)),
+    devCard("IsUsePremiumInventory（bit12）", devYes((upB >> 12) & 1)),
+    devCard("IsNotApplyCopyEffect（bit13）", devYes((upB >> 13) & 1)),
+    devCard("IsNotApplyReversionEffect（bit14）", devYes((upB >> 14) & 1)),
+    devCard("IsNotGetUsedSkill（bit15）", devYes((upB >> 15) & 1))
+  ].join("");
+  const word374Cards = [
+    devCard("IsNotUseToGVG（bit0）", devYes(gvgW & 1)),
+    devCard("未使用ビット（bit1-15）", String(gvgW >>> 1))
   ].join("");
 
   return `
@@ -1306,13 +1474,31 @@ function buildItemDetailHtml(it) {
     </div>
 
     <div class="dev-sec">
-      <h3>基本ステータス・隠し数値</h3>
-      <div class="dev-fgrid">${statCards}</div>
+      <h3>基本ステータス・隠し数値（item.dat 全フィールド）</h3>
+      <div class="dev-subh">基本・識別</div>
+      <div class="dev-fgrid">${basicRawCards}</div>
+      <div class="dev-subh">戦闘・価格・オプション</div>
+      <div class="dev-fgrid">${combatRawCards}</div>
+      <div class="dev-subh">形状・期限・拡張</div>
+      <div class="dev-fgrid">${extraRawCards}</div>
     </div>
 
     <div class="dev-sec">
-      <h3>制限・フラグ</h3>
+      <h3>制限・フラグ（全ビット展開）</h3>
+      <div class="dev-subh">表示用フラグ（派生）</div>
       <div class="dev-fgrid">${flagCards}</div>
+      <div class="dev-subh">attr (+308 u32) = ${devHex(attr, 8)} 全ビット</div>
+      <div class="dev-fgrid">${attrBitCards}</div>
+      <div class="dev-subh">flags (+340 u32) = ${devHex(flags, 8)} 全ビット</div>
+      <div class="dev-fgrid">${flagsBitCards}</div>
+      <div class="dev-subh">GenderWord (+356 u16) = ${devHex(gw, 4)} 全ビット</div>
+      <div class="dev-fgrid">${word356Cards}</div>
+      <div class="dev-subh">UpgradeWordA (+364 u16) = ${devHex(upA, 4)} 全ビット</div>
+      <div class="dev-fgrid">${word364Cards}</div>
+      <div class="dev-subh">UpgradeWordB (+366 u16) = ${devHex(upB, 4)} 全ビット</div>
+      <div class="dev-fgrid">${word366Cards}</div>
+      <div class="dev-subh">IsNotUseToGVG word (+374 u16) = ${devHex(gvgW, 4)} 全ビット</div>
+      <div class="dev-fgrid">${word374Cards}</div>
     </div>
 
     <details class="dev-raw">
