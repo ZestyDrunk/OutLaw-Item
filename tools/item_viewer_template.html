@@ -136,7 +136,6 @@ button,input,select{font-family:inherit}
 .spec-source a:hover{color:#d9edff}
 #featureModal .feature-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; padding:8px 8px 10px; align-items:start}
 .feature-tip{font-size:11px; color:#8d99ad; margin-top:8px}
-#featureModal .feature-cards .item-card{cursor:default}
 .fx-changed{
   background:linear-gradient(90deg, rgba(240,196,84,.52) 0%, rgba(240,196,84,.24) 70%, rgba(240,196,84,.08) 100%);
   box-shadow:inset 4px 0 0 #ffd36b; border-radius:2px;
@@ -318,7 +317,18 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 .data-table td{padding:7px 10px; border-bottom:1px solid #1c2430; vertical-align:middle}
 .item-row{cursor:pointer}
 .item-row:hover{background:#182232}
+.item-row.open{background:#1b2230}
 .item-row:focus-visible{outline:1px solid var(--accent); outline-offset:-1px}
+.row-caret{color:#7f8ca2; font-size:11px; display:inline-block; width:10px; flex:none; transition:transform .12s}
+.item-row.open .row-caret{color:#ffe6a8; transform:rotate(90deg)}
+tr.detail-row{display:none; background:#0b1018}
+tr.detail-row.open{display:table-row}
+tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
+.detail-box{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:2px 20px; align-items:start;
+  padding:10px 14px;
+}
+.detail-box .tl-section + .tl-section{border-top:0; margin-top:0; padding-top:5px}
 .col-id{width:66px}
 .col-type{width:132px}
 .col-num{width:92px}
@@ -337,7 +347,7 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 .item-card{
   position:relative;
   background:linear-gradient(180deg,#08080a 0%,#050506 55%,#090807 100%);
-  border-radius:3px; color:#fff; padding:14px 16px 12px; cursor:pointer;
+  border-radius:3px; color:#fff; padding:14px 16px 12px;
   display:flex; flex-direction:column; gap:7px;
   box-shadow:0 0 0 1px #a8874d, 0 0 0 2px #4a3b22, 0 0 0 6px #0a0908, 0 0 0 7px #6c5630,
              0 14px 30px rgba(0,0,0,.62), inset 0 0 28px rgba(201,164,92,.06);
@@ -348,14 +358,9 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
   border:1px solid rgba(201,164,92,.32); border-radius:1px; z-index:0;
 }
 .item-card > *{position:relative; z-index:1}
-.item-card:hover,.item-card:focus-visible{
-  outline:none;
-  box-shadow:0 0 0 1px #d9b56b, 0 0 0 2px #6b5527, 0 0 0 6px #0a0908, 0 0 0 7px #8d7039,
-             0 0 22px rgba(226,185,95,.32), 0 14px 30px rgba(0,0,0,.62), inset 0 0 28px rgba(201,164,92,.08);
-}
 .card-head{display:flex; gap:12px; align-items:flex-start}
 .card-head-text{min-width:0; flex:1}
-.card-id,.modal-id{font-size:10px; color:var(--muted); letter-spacing:.05em}
+.card-id{font-size:10px; color:var(--muted); letter-spacing:.05em}
 .card-id{color:#9a8f76}
 .card-name{font-size:15.5px; font-weight:700; color:#ffe1a1; line-height:1.3; word-break:break-word; margin:1px 0 3px; text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .card-sub{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:3px; font-size:11px; color:#a9a293; align-items:center}
@@ -387,12 +392,6 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 }
 .modal-close{position:absolute; right:9px; top:7px; background:none; border:0; color:#a9b4c7; font-size:25px; line-height:1; cursor:pointer; padding:2px 6px}
 .modal-close:hover{color:#ffe6a8}
-.modal-head{display:flex; gap:14px; align-items:flex-start; margin-bottom:12px; padding-right:26px}
-.modal-head-text{min-width:0; flex:1}
-.modal-name{margin:2px 0 5px; font-size:19px; color:#ffe1a1; line-height:1.3; word-break:break-word}
-.modal-meta{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--muted); align-items:center}
-.modal-tip{padding:10px 14px}
-.modal-foot{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
 
 /* ===== Pagination ===== */
 .pagination{display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-top:14px}
@@ -560,8 +559,6 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
     <div class="stats-bar">
       <span id="itemStats"></span>
       <span id="filterSummary" class="filter-summary"></span>
-      <button id="btnCopyUrl" class="link-btn" type="button" title="現在の絞り込み条件のURLをコピー">URLコピー</button>
-      <button id="btnCopyNames" class="link-btn" type="button" title="絞り込み結果の全件の名称をコピー">表示中の名称をコピー</button>
     </div>
 
     <div id="emptyMessage" class="empty card" hidden></div>
@@ -607,10 +604,6 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
             <option value="200">200</option>
           </select>
         </div>
-        <div class="field field-actions">
-          <label>&nbsp;</label>
-          <div class="seg"><button id="btnOpsCopy" type="button">表示中の名称をコピー</button></div>
-        </div>
       </div>
       <div class="quick-row" style="margin-top:10px">
         <span class="muted">ゲーム内のオプション（接頭辞）レコード 639 件の一覧です。効果テキストは textdata の OP テンプレートに値の範囲（[0] = 値1〜値2、[1] = 値3〜値4、[2] = 値5）を当てはめて生成しています。</span>
@@ -644,14 +637,6 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
   <div class="muted">アイテムアイコン: outlawstone <code>data/misc/iconitem.smi</code> / アイコンバッジ: <code>data/interface/game/itemtype.sad</code></div>
   <div class="muted">Site icon: “locked-chest” by <a href="https://game-icons.net/1x1/lorc/locked-chest.html" target="_blank" rel="noopener">Lorc, game-icons.net</a> (CC BY 3.0), recoloured.</div>
 </footer>
-
-<div id="itemModal" class="modal" hidden>
-  <div class="modal-backdrop" data-close="1"></div>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="アイテム詳細">
-    <button type="button" class="modal-close" data-close="1" aria-label="閉じる">×</button>
-    <div id="modalBody"></div>
-  </div>
-</div>
 
 <div id="featureModal" class="modal feature-modal" hidden>
   <div class="modal-backdrop" data-close="1"></div>
@@ -1033,10 +1018,11 @@ function tooltipFrameHtml(it) {
   return `<div class="tooltip-frame">${tooltipSectionsHtml(it)}</div>`;
 }
 function rowHtml(it) {
-  return `<tr class="item-row" tabindex="0" data-id="${it.id}">
+  return `<tr class="item-row" tabindex="0" data-id="${it.id}" aria-expanded="false">
     <td class="cell-num">${it.id}</td>
     <td>
       <div class="name-cell">
+        <span class="row-caret" aria-hidden="true">▸</span>
         ${iconHtml(it, false)}
         <div class="name-text">
           <div class="item-name">${escapeHtml(it.name)}</div>
@@ -1047,10 +1033,11 @@ function rowHtml(it) {
     <td>${escapeHtml(it.typeName)}</td>
     <td class="cell-num">${it.reqLv ? it.reqLv : '<span class="cell-muted">-</span>'}</td>
     <td class="cell-num">${it.dropLv}</td>
-  </tr>`;
+  </tr>
+  <tr class="detail-row" data-detail="${it.id}"><td colspan="5"><div class="detail-box"></div></td></tr>`;
 }
 function cardHtml(it, changes) {
-  return `<article class="item-card" tabindex="0" data-id="${it.id}">
+  return `<article class="item-card" data-id="${it.id}">
     <div class="card-head">
       ${iconHtml(it, true)}
       <div class="card-head-text">
@@ -1069,48 +1056,9 @@ function cardHtml(it, changes) {
 }
 
 /* ============================================================
-   モーダル
+   モーダル（特徴ポップアップ）
    ============================================================ */
-const modal = document.getElementById("itemModal");
-const modalBody = document.getElementById("modalBody");
 const featureModal = document.getElementById("featureModal");
-let lastFocus = null;
-function openModal(it) {
-  lastFocus = document.activeElement;
-  modalBody.innerHTML = `
-    <div class="modal-head">
-      ${iconHtml(it, true)}
-      <div class="modal-head-text">
-        <div class="modal-id">ID ${it.id}</div>
-        <h2 class="modal-name">${escapeHtml(it.name)}</h2>
-        <div class="modal-meta">
-          <span class="type-chip">${escapeHtml(it.typeName)}</span>
-          <span>DropLv ${it.dropLv}</span>
-          <span>ドロップ係数 ${it.dropCoef}</span>
-        </div>
-        ${badgesLineHtml(it)}
-      </div>
-    </div>
-    <div class="modal-tip-wrap">${tooltipFrameHtml(it).replace('class="tooltip-frame"', 'class="tooltip-frame modal-tip"')}</div>
-    <div class="modal-foot">
-      <button type="button" class="seg-btn" id="btnModalCopy">名称をコピー</button>
-      <button type="button" class="seg-btn" data-close="1">閉じる</button>
-    </div>`;
-  modal.hidden = false;
-  document.body.style.overflow = "hidden";
-  const copyBtn = document.getElementById("btnModalCopy");
-  if (copyBtn) copyBtn.addEventListener("click", () => copyToClipboard(it.name, copyBtn));
-  modal.querySelector(".modal-close").focus();
-}
-function closeModal() {
-  if (modal.hidden) return;
-  modal.hidden = true;
-  document.body.style.overflow = featureModal.hidden ? "" : "hidden";
-  if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
-}
-modal.addEventListener("click", e => {
-  if (e.target.closest("[data-close]")) closeModal();
-});
 
 /* 特徴ポップアップ */
 const FEATURE_CARD_IDS = [2459, 2545, 2546, 2531, 2488, 2448];
@@ -1141,7 +1089,7 @@ function openFeatureModal() {
 function closeFeatureModal() {
   if (featureModal.hidden) return;
   featureModal.hidden = true;
-  if (modal.hidden) document.body.style.overflow = "";
+  document.body.style.overflow = "";
 }
 document.getElementById("btnFeatures").addEventListener("click", openFeatureModal);
 featureModal.addEventListener("click", e => {
@@ -1149,39 +1097,8 @@ featureModal.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!modal.hidden) closeModal();
-  else if (!featureModal.hidden) closeFeatureModal();
+  if (!featureModal.hidden) closeFeatureModal();
 });
-
-/* ============================================================
-   コピー
-   ============================================================ */
-function copyToClipboard(text, btn) {
-  const done = () => {
-    if (!btn) return;
-    const orig = btn.dataset.orig || btn.textContent;
-    btn.dataset.orig = orig;
-    btn.textContent = "コピー完了";
-    setTimeout(() => { btn.textContent = orig; }, 1400);
-  };
-  const fallback = () => {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed"; ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      done();
-    } catch (e) { alert("コピーに失敗しました"); }
-  };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(done).catch(fallback);
-  } else {
-    fallback();
-  }
-}
 
 /* ============================================================
    アイテムタブ
@@ -1542,13 +1459,6 @@ function initEvents() {
   document.getElementById("pageSize").addEventListener("change", e => { state.pageSize = Number(e.target.value); state.page = 1; renderItems(); });
   document.getElementById("btnList").addEventListener("click", () => setView("list"));
   document.getElementById("btnCard").addEventListener("click", () => setView("card"));
-  document.getElementById("btnCopyNames").addEventListener("click", e => {
-    copyToClipboard(filtered.map(it => it.name).join("\n"), e.currentTarget);
-  });
-  document.getElementById("btnCopyUrl").addEventListener("click", e => {
-    syncUrl();
-    copyToClipboard(location.href, e.currentTarget);
-  });
 
   // Limit legend
   document.getElementById("limitLegendItems").addEventListener("click", e => {
@@ -1581,24 +1491,37 @@ function initEvents() {
       renderItems();
     });
   });
-  // Row / card click → modal
-  document.getElementById("tableBody").addEventListener("click", e => {
+  // リスト行クリック → 行直下の詳細を折りたたみ展開（カードはクリック無反応）
+  function toggleRowDetail(row) {
+    const detail = row.nextElementSibling;
+    if (!detail || !detail.classList.contains("detail-row")) return;
+    const open = detail.classList.toggle("open");
+    row.classList.toggle("open", open);
+    row.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      const box = detail.querySelector(".detail-box");
+      if (box && !box.firstChild) {
+        // 初回展開時のみ生成（全行分を事前生成すると重いため）
+        const it = itemById[row.dataset.id];
+        if (it) box.innerHTML = tooltipFrameHtml(it);
+      }
+    }
+  }
+  const tableBody = document.getElementById("tableBody");
+  tableBody.addEventListener("click", e => {
     const row = e.target.closest("tr.item-row");
-    if (row) { const it = itemById[row.dataset.id]; if (it) openModal(it); }
+    if (!row) return;
+    // 文字列をドラッグ選択している最中のクリックでは開閉しない
+    const sel = window.getSelection ? String(window.getSelection()) : "";
+    if (sel.length) return;
+    toggleRowDetail(row);
   });
-  document.getElementById("cardView").addEventListener("click", e => {
-    const card = e.target.closest(".item-card");
-    if (card) { const it = itemById[card.dataset.id]; if (it) openModal(it); }
-  });
-  document.getElementById("tableBody").addEventListener("keydown", e => {
+  tableBody.addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
     const row = e.target.closest("tr.item-row");
-    if (row) { e.preventDefault(); const it = itemById[row.dataset.id]; if (it) openModal(it); }
-  });
-  document.getElementById("cardView").addEventListener("keydown", e => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    const card = e.target.closest(".item-card");
-    if (card) { e.preventDefault(); const it = itemById[card.dataset.id]; if (it) openModal(it); }
+    if (!row) return;
+    e.preventDefault();
+    toggleRowDetail(row);
   });
   // Pagination
   document.getElementById("pagination").addEventListener("click", e => {
@@ -1636,9 +1559,6 @@ function initEvents() {
     renderOps();
   });
   document.getElementById("opPageSize").addEventListener("change", e => { state.opPageSize = Number(e.target.value); state.opPage = 1; renderOps(); });
-  document.getElementById("btnOpsCopy").addEventListener("click", e => {
-    copyToClipboard(filteredOps.map(op => op.name).join("\n"), e.currentTarget);
-  });
 }
 
 function init() {

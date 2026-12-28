@@ -206,35 +206,25 @@ def decode_scenario_buffer(data: bytes, decode_key: int = SCENARIO_DECODE_KEY) -
     return bytes(result)
 
 
-def extract_effects(block: bytes):
-    """+150 の GenerateData 4枠を抽出（10バイト単位＋ペアパターン判定）。"""
-    end_a = bytes([0] * 8 + [0xFF, 0xFF])
-    end_b = bytes([1, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF])
-    effects = []
-    base = 150
-    limit = 48 // 10  # 4
-    i = 0
-    while i < limit:
-        chunk = block[base + i * 10: base + i * 10 + 10]
-        if len(chunk) < 10:
-            break
-        if chunk == end_a or chunk == end_b:
-            break
-        low, high, low2, high2, eid = struct.unpack("<5H", chunk)
-        if i + 1 < limit:
-            nxt = block[base + (i + 1) * 10: base + (i + 1) * 10 + 10]
-            nlow, nhigh, nlow2, nhigh2, neid = struct.unpack("<5H", nxt)
-            if neid != 0xFFFF and nlow == 0 and nhigh == 0 and nlow2 == 0 and nhigh2 == 0:
-                effects.append({"LowValue": low, "HighValue": high, "LowValue2": 0, "HighValue2": 0, "EffectID": eid})
-                effects.append({"LowValue": low2, "HighValue": high2, "LowValue2": 0, "HighValue2": 0, "EffectID": neid})
-                i += 2
-                continue
-        if eid == 0 and low == 0 and high == 0 and low2 == 0 and high2 == 0:
-            i += 1
+def extract_generate_data(block: bytes):
+    """+150 の m_aValue[2][2]（値ペア2組）と +158 の GenerateData 4枠を抽出。
+
+    GenerateData の各枠は effect(u16) + selector[4](u16)。
+    selector は m_aValue のペア番号（0 または 1）を指し、テンプレートの
+    プレースホルダは selector 経由でペアの値（min/max）を参照する。
+    """
+    pairs = [
+        struct.unpack_from("<2H", block, 150),
+        struct.unpack_from("<2H", block, 154),
+    ]
+    slots = []
+    for i in range(4):
+        base = 158 + i * 10
+        eid, s0, s1, s2, s3 = struct.unpack_from("<5H", block, base)
+        if eid == 0xFFFF:
             continue
-        effects.append({"LowValue": low, "HighValue": high, "LowValue2": low2, "HighValue2": high2, "EffectID": eid})
-        i += 1
-    return effects
+        slots.append({"EffectID": eid, "Selectors": [s0, s1, s2, s3]})
+    return pairs, slots
 
 
 def compute_icon_badges(r: bytes):
@@ -315,13 +305,13 @@ def parse_item_dat(path: Path):
         else:
             low_ap, high_ap = u16(108), u16(110)
 
-        effects = extract_effects(r)
+        generate_pairs, generate_slots = extract_generate_data(r)
         ops = []
         for j in range(6):
             base = 198 + j * 18
             ops.append({
                 "EffectID": u16(base),
-                "Values": list(struct.unpack_from("<8H", r, base + 2)),
+                "Values": list(struct.unpack_from("<8h", r, base + 2)),
             })
 
         attr = u32(308)
@@ -365,7 +355,8 @@ def parse_item_dat(path: Path):
             "StackableNum": stack,
             "DropLevel": u16(148),
             "DropCoefficient": u16(330),
-            "unique_effects": effects,
+            "generate_pairs": [list(pair) for pair in generate_pairs],
+            "generate_slots": generate_slots,
             "unique_ops": ops,
             "ExtraGrade": u16(334),
             "WearLimit": (flags340 >> 25) & 7,
@@ -490,32 +481,260 @@ def parse_textdata(path: Path):
 # ============================================================================
 # 3. 説明文・表示データ生成
 # ============================================================================
-def replace_placeholders(template: str, values):
+_GEN_NUM_START_RE = re.compile(r"[0-9-]")
+_GEN_NUM_RE = re.compile(r"-?\d+")
+_UNI_DIGIT_OR_MINUS_RE = re.compile(r"[0-9-]")
+_UNI_NUM_RUN_RE = re.compile(r"[0-9-]+")
+
+
+def _signed16(x):
+    x = int(x)
+    return x - 0x10000 if x >= 0x8000 else x
+
+
+def _cleanup_effect_text(s: str) -> str:
+    s = re.sub(r"[ \t]{2,}", " ", s)
+    s = re.sub(r"\+\s*-", "-", s)
+    s = re.sub(r"\s+([、。，．,])", r"\1", s)
+    # 数値と単位の間の空白を全角スペースにして「+4 1秒」の誤読を防ぐ
+    s = re.sub(r"(?<=\d) (?=\d+[^\d\s])", "\u3000", s)
+    return s.strip()
+
+
+def _gen_trunc_div(a: int, b: int) -> int:
+    q = abs(a) // abs(b)
+    return q if (a >= 0) == (b >= 0) else -q
+
+
+def _gen_range_op(a, b, op: str):
+    def apply(x, y):
+        if op == "*":
+            return x * y
+        if op in ("+", "-"):
+            # クライアント実装に合わせ、'-' でも加算する
+            return x + y
+        if op == "/":
+            return x if y == 0 else _gen_trunc_div(x, y)
+        return x
+    vals = [apply(x, y) for x in a for y in b]
+    return min(vals), max(vals)
+
+
+def _gen_formula(code: int, order: int, lo: int, hi: int):
+    """GenerateData 効果コード 0x150〜0x15E のプレースホルダ順ごとの値変換。"""
+    def f(v: int) -> int:
+        if code == 0x150:
+            if order == 0:
+                return int(v * 0.5 + 1.0)
+            if order == 1:
+                return v + 20
+        elif code == 0x151:
+            if order == 0:
+                return int(8.0 - v * 0.1)
+            if order == 1:
+                return v * 3
+        elif code == 0x152:
+            if order == 0:
+                return v + 5
+        elif code == 0x153:
+            if order == 1:
+                return v * 200 + 100
+        elif code == 0x154:
+            if order == 0:
+                return v * 2 + 10
+        elif code == 0x155:
+            if order == 0:
+                return int(v * 0.3 + 3.0)
+        elif code == 0x156:
+            if order == 0:
+                return v * 10
+            if order == 1:
+                return v + 1
+        elif code == 0x157:
+            if order == 0:
+                return v * 50 + 100
+        elif code == 0x158:
+            if order == 0:
+                return v + 5
+            if order == 1:
+                return v * 2 + 10
+        elif code in (0x15D, 0x15E):
+            if order in (0, 1):
+                return v * 100
+        return v
+    return f(lo), f(hi)
+
+
+def format_generate_text(template, selectors, pairs, code: int = 0):
+    """GenerateData のテンプレートを selector と値ペアから整形する。
+
+    プレースホルダ k は selectors[k] が指すペア（0/1）の (min, max) を使う。
+    selector が 2 以上、プレースホルダ番号が 4 以上、数字がない場合は
+    クライアントと同様に生成を中断して None を返す。
+    """
     if not template:
         return ""
+    vals = [
+        (min(_signed16(a), _signed16(b)), max(_signed16(a), _signed16(b)))
+        for a, b in pairs
+    ]
+    sel_list = [int(s) for s in selectors]
+    out = []
+    s = template
+    n = len(s)
+    pos = 0
+    order = 0
+    while pos < n:
+        j = s.find("[", pos)
+        if j < 0:
+            out.append(s[pos:])
+            break
+        if j > pos:
+            out.append(s[pos:j])
+        k = j + 1
+        plus = False
+        minus = False
+        if k < n and s[k] == "+":
+            plus = True
+            k += 1
+        if k < n and s[k] == "-":
+            minus = True
+            k += 1
+        if k < n and s[k] == "*":
+            k += 1
+        if k < n and s[k] == "(":
+            k += 1
+            m1 = _GEN_NUM_START_RE.search(s, k)
+            if m1 is None:
+                return None
+            mm1 = _GEN_NUM_RE.match(s, m1.start())
+            if mm1 is None or mm1.group(0).startswith("-"):
+                return None
+            ia = int(mm1.group(0))
+            if ia > 3:
+                return None
+            k = mm1.end()
+            sel_a = sel_list[ia] if ia < len(sel_list) else 0xFFFF
+            if sel_a >= 2:
+                return None
+            a_range = vals[sel_a] if sel_a < len(vals) else (0, 0)
+            op = s[k] if k < n else ""
+            if k < n:
+                k += 1
+            m2 = _GEN_NUM_START_RE.search(s, k)
+            if m2 is None:
+                return None
+            mm2 = _GEN_NUM_RE.match(s, m2.start())
+            if mm2 is None or mm2.group(0).startswith("-"):
+                return None
+            ib = int(mm2.group(0))
+            if ib > 3:
+                return None
+            k = mm2.end()
+            sel_b = sel_list[ib] if ib < len(sel_list) else 0xFFFF
+            if sel_b >= 2:
+                return None
+            b_range = vals[sel_b] if sel_b < len(vals) else (0, 0)
+            value = _gen_range_op(a_range, b_range, op)
+            close_p = s.find(")", k)
+            k = n if close_p < 0 else close_p + 1
+        else:
+            m1 = _GEN_NUM_START_RE.search(s, k)
+            if m1 is None:
+                return None
+            mm1 = _GEN_NUM_RE.match(s, m1.start())
+            if mm1 is None or mm1.group(0).startswith("-"):
+                return None
+            idx = int(mm1.group(0))
+            if idx > 3:
+                return None
+            k = mm1.end()
+            sel = sel_list[idx] if idx < len(sel_list) else 0xFFFF
+            if sel >= 2:
+                return None
+            value = vals[sel] if sel < len(vals) else (0, 0)
+        close = s.find("]", k)
+        if close < 0:
+            suffix = s[k:]
+            k = n
+        else:
+            suffix = s[k:close]
+            k = close + 1
+        suffix_out = "％" if ("%" in suffix or "％" in suffix) else ""
+        lo, hi = value
+        if minus:
+            lo, hi = -hi, -lo
+        lo, hi = _gen_formula(code, order, lo, hi)
+        if lo == hi:
+            text = ("+%d" % lo) if (plus and lo > 0) else ("%d" % lo)
+        elif plus and lo > 0:
+            text = "+%d~%d" % (lo, hi)
+        else:
+            text = "%d~%d" % (lo, hi)
+        out.append(text + suffix_out)
+        order += 1
+        pos = k
+    return _cleanup_effect_text("".join(out))
 
-    def repl(m):
-        sign, idx = m.group(1), int(m.group(2))
-        if idx >= len(values):
-            return ""
-        v = values[idx]
-        if isinstance(v, int) and v == 0xFFFF:
-            return ""
-        s = str(v)
-        if sign == "+":
-            return f"+{s}" if isinstance(v, (int, float)) and v >= 0 else s
-        if sign == "-":
-            return f"-{s}" if isinstance(v, (int, float)) else s
-        return s
 
-    return PLACEHOLDER_RE.sub(repl, template)
+def format_unique_text(template, values, code: int):
+    """ユニークオプションのテンプレートを符号付き値から整形する。
 
-
-def _pair_values(x, y):
-    if x != y:
-        s = f"{min(x, y)}~{max(x, y)}"
-        return s, s
-    return x, y
+    プレースホルダ番号は数字まで読み飛ばして解釈する。0〜7 以外や数字が
+    ない場合は生成を中断して None を返す。値は 0 でも省略しない。
+    効果コード 42 は値に +50 する。
+    """
+    if not template:
+        return ""
+    out = []
+    s = template
+    n = len(s)
+    pos = 0
+    while pos < n:
+        j = s.find("[", pos)
+        if j < 0:
+            out.append(s[pos:])
+            break
+        out.append(s[pos:j])
+        k = j + 1
+        plus = False
+        minus = False
+        if k < n and s[k] == "+":
+            plus = True
+            k += 1
+        if k < n and s[k] == "-":
+            minus = True
+            k += 1
+        m = _UNI_DIGIT_OR_MINUS_RE.search(s, k)
+        if m is None:
+            return None
+        run = _UNI_NUM_RUN_RE.match(s, m.start())
+        mm = re.match(r"(-?)(\d+)", run.group(0)) if run else None
+        if mm is None or mm.group(1) == "-":
+            return None
+        idx = int(mm.group(2))
+        if idx > 7:
+            return None
+        k = run.end()
+        close = s.find("]", k)
+        if close < 0:
+            suffix = s[k:]
+            k = n
+        else:
+            suffix = s[k:close]
+            k = close + 1
+        suffix_out = "％" if ("%" in suffix or suffix == "％") else ""
+        v = int(values[idx]) if idx < len(values) else 0
+        if code == 42:
+            v += 50
+        if minus:
+            v = -v
+        if plus and v >= 1:
+            out.append("+%d%s" % (v, suffix_out))
+        else:
+            out.append("%d%s" % (v, suffix_out))
+        pos = k
+    return _cleanup_effect_text("".join(out))
 
 
 def format_op_effect(template: str, vals5, typ=None):
@@ -553,17 +772,20 @@ def format_op_effect(template: str, vals5, typ=None):
 
 def render_effect_texts(item, templates):
     g357 = templates["357"]
+    pairs = item["generate_pairs"]
     out = []
-    for ue in item["unique_effects"]:
-        eid = ue["EffectID"]
+    for slot in item["generate_slots"]:
+        eid = slot["EffectID"]
         if eid == 0xFFFF:
             continue
         tmpl = g357.get(eid)
         if not tmpl:
+            out.append("防御力" if eid == 0 else f"効果コード {eid}")
             continue
-        n0, n1 = _pair_values(ue["LowValue"], ue["HighValue"])
-        n2, n3 = _pair_values(ue["LowValue2"], ue["HighValue2"])
-        txt = replace_placeholders(tmpl, [n0, n1, n2, n3]).strip()
+        txt = format_generate_text(tmpl, slot["Selectors"], pairs, code=eid)
+        if txt is None:
+            continue
+        txt = txt.strip()
         if txt:
             out.append(txt)
     return out
@@ -578,8 +800,12 @@ def render_op_texts(item, templates):
             continue
         tmpl = g175.get(eid)
         if not tmpl:
+            out.append(f"効果コード {eid}")
             continue
-        txt = replace_placeholders(tmpl, uo["Values"]).strip()
+        txt = format_unique_text(tmpl, uo["Values"], eid)
+        if txt is None:
+            continue
+        txt = txt.strip()
         if txt:
             out.append(txt)
     return out
