@@ -852,6 +852,22 @@ def build_dev_detail(item, templates):
     }
 
 
+_JOB_NAME_SET = {name for name, _ in JOBS19}
+
+
+def format_jobs_text(requirements):
+    """着用可能職業を1行にまとめる。全職の一部だけ除外なら「全職業（…を除く）」。"""
+    if not requirements:
+        return "全職業"
+    job_names = [x for x in requirements if x in _JOB_NAME_SET]
+    if len(job_names) == len(requirements):
+        missing = [name for name, _ in JOBS19 if name not in job_names]
+        if len(missing) <= 5:
+            return "全職業（" + "・".join(missing) + "を除く）"
+        return "、".join(job_names)
+    return " / ".join(requirements)
+
+
 def _bullet_block(txt: str):
     lines = []
     for n, line in enumerate(txt.split("\n")):
@@ -912,10 +928,7 @@ def build_site_item(item, templates):
             req.append(f"- {label} {val}")
 
     # --- 着用可能な職業 ---
-    if item["requirements"]:
-        job_lines = [f"- {x}" for x in item["requirements"]]
-    else:
-        job_lines = ["- 全職業"]
+    job_lines = [f"- {format_jobs_text(item['requirements'])}"]
 
     # --- 補足情報（サイト独自）---
     supp = []
