@@ -175,6 +175,16 @@ main{max-width:1520px; margin:0 auto; padding:16px 20px 36px}
 .filter-grid{display:flex; flex-wrap:wrap; gap:8px 10px; align-items:flex-end}
 .field{display:flex; flex-direction:column; gap:4px; min-width:0}
 .field>label{font-size:11px; font-weight:700; color:var(--muted)}
+.area-label{font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap}
+.filter-title{align-self:center}
+#fQ{flex:0 1 220px; min-width:170px}
+.fitem{padding:6px 7px 7px; border-radius:8px; background:rgba(5,8,13,.72); border:1px solid transparent; transition:border-color .12s, background .12s, box-shadow .12s}
+.fitem>label{transition:color .12s}
+.fitem.active{
+  border-color:var(--accent); background:rgba(43,35,17,.28);
+  box-shadow:0 0 0 2px rgba(226,185,95,.18), inset 0 0 18px rgba(226,185,95,.05);
+}
+.fitem.active>label{color:#ffe6a8}
 .field-wide{flex:1 1 190px; min-width:170px}
 .field-actions .seg{white-space:nowrap}
 #qType{width:132px; position:relative}
@@ -270,6 +280,28 @@ input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 2px rgba(2
 .field-view-group{display:flex; gap:6px 14px; align-items:center; flex-wrap:wrap}
 .inline-field{display:flex; align-items:center; gap:6px; white-space:nowrap}
 .inline-field>label{font-size:11px; font-weight:700; color:var(--muted); margin:0}
+.view-switch{
+  position:relative; display:inline-grid; grid-template-columns:1fr 1fr; align-items:center;
+  width:132px; height:32px; padding:0; border-radius:999px; cursor:pointer;
+  background:#0a0f16; border:1px solid #46546a;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.03);
+  font-family:inherit; font-size:12px; line-height:1; color:var(--text);
+  user-select:none; -webkit-tap-highlight-color:transparent;
+}
+.view-switch:focus-visible{outline:1px solid #98a8bd; outline-offset:2px}
+.view-knob{
+  position:absolute; top:2px; bottom:2px; left:2px; width:calc(50% - 2px);
+  background:#1c2635; border:1px solid #98a8bd; border-radius:999px;
+  box-shadow:0 0 0 2px rgba(152,168,189,.12);
+  transition:transform .18s ease; pointer-events:none;
+}
+.view-switch[aria-checked="true"] .view-knob{transform:translateX(100%)}
+.view-opt{
+  position:relative; z-index:1; text-align:center; color:#8e99ab; font-weight:600;
+  transition:color .15s ease; padding:0 4px; white-space:nowrap;
+}
+.view-switch[aria-checked="false"] .view-opt[data-view="list"],
+.view-switch[aria-checked="true"] .view-opt[data-view="card"]{color:#e8eef7}
 
 .stats-bar{
   display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:0 2px 10px;
@@ -522,15 +554,16 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
   <section id="tab-item" class="tab-panel active">
     <div class="controls card">
       <div class="filter-grid">
-        <div class="field field-actions">
+        <span class="area-label filter-title">詳細：</span>
+        <div class="field field-actions fitem">
           <label>操作</label>
           <div class="seg"><button id="btnReset" type="button">条件クリア</button></div>
         </div>
-        <div class="field field-wide">
+        <div class="field field-wide fitem" id="fQ">
           <label for="qFull">キーワード</label>
           <input type="text" id="qFull" placeholder="名称・種別・効果などから検索" autocomplete="off">
         </div>
-        <div class="field">
+        <div class="field fitem" id="fType">
           <label for="qTypeBtn">種別</label>
           <div id="qType" class="type-select">
             <button type="button" id="qTypeBtn" class="type-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="qTypeMenu">
@@ -540,14 +573,14 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
             <div class="type-menu" id="qTypeMenu" role="listbox" aria-labelledby="qTypeBtn" hidden></div>
           </div>
         </div>
-        <div class="field">
+        <div class="field fitem" id="fJob">
           <label for="qJob">職業</label>
           <div class="inline">
             <select id="qJob"></select>
             <label class="check" title="全職業のアイテムも検索結果に含める"><input type="checkbox" id="qJobAll">全職業含む</label>
           </div>
         </div>
-        <div class="field">
+        <div class="field fitem" id="fGender">
           <label for="qGender">性別</label>
           <select id="qGender">
             <option value="">(すべて)</option>
@@ -555,21 +588,21 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
             <option value="female">女性専用</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field fitem" id="fReq">
           <label for="qReq">要求Lv</label>
           <div class="inline">
             <input type="number" id="qReq" min="0" placeholder="0">
             <label class="check"><input type="checkbox" id="qReqMin">以上</label>
           </div>
         </div>
-        <div class="field">
+        <div class="field fitem" id="fDrop">
           <label for="qDrop">DropLv</label>
           <input type="number" id="qDrop" min="0" placeholder="0">
         </div>
       </div>
 
       <div class="limit-legend">
-        <span class="limit-legend-title">制限バッジ</span>
+        <span class="limit-legend-title area-label">制限バッジ：</span>
         <span class="limit-legend-items" id="limitLegendItems"></span>
         <span class="limit-legend-note">制限のない項目にはバッジを表示しません。</span>
       </div>
@@ -577,7 +610,7 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
       <div class="quick-section">
         <div class="quick-main">
           <div class="quick-row">
-            <span class="quick-label">クイック絞り込み：</span>
+            <span class="quick-label area-label">クイック絞り込み：</span>
             <div class="quick-buttons" id="quickButtons"></div>
             <span class="muted" id="quickNote"></span>
           </div>
@@ -594,10 +627,11 @@ tr.detail-row td{padding:4px 12px 14px 30px; border-bottom:1px solid #1c2430}
           </div>
           <div class="inline-field">
             <label>表示形式</label>
-            <div class="seg">
-              <button id="btnList" type="button">リスト</button>
-              <button id="btnCard" class="active" type="button">カード</button>
-            </div>
+            <button type="button" class="view-switch" id="viewSwitch" role="switch" aria-checked="true" aria-label="表示形式（リスト／カード）">
+              <span class="view-knob" aria-hidden="true"></span>
+              <span class="view-opt" data-view="list">リスト</span>
+              <span class="view-opt" data-view="card">カード</span>
+            </button>
           </div>
         </div>
       </div>
@@ -879,6 +913,21 @@ function escapeHtml(s) {
 function stripColorTags(s) { return String(s).replace(/<c:\w+>|<n>/g, ""); }
 function fmtInt(n) { return Number(n).toLocaleString("ja-JP"); }
 
+function updateFilterFieldHighlights() {
+  const mark = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle("active", !!on); };
+  const qEl = document.getElementById("qFull");
+  mark("fQ", qEl && qEl.value.trim() !== "");
+  mark("fType", state.type !== "");
+  mark("fJob", state.job !== "" || state.jobAll);
+  mark("fGender", state.gender !== "");
+  mark("fReq", (document.getElementById("qReq").value.trim() !== "") || document.getElementById("qReqMin").checked);
+  mark("fDrop", document.getElementById("qDrop").value.trim() !== "");
+}
+function updateViewControl() {
+  const sw = document.getElementById("viewSwitch");
+  if (sw) sw.setAttribute("aria-checked", state.view === "card" ? "true" : "false");
+}
+
 /* ============================================================
    URL 同期（絞り込み状態の保存・復元）
    ============================================================ */
@@ -957,8 +1006,7 @@ function restoreStateFromUrl() {
   if (quick && QUICK_FILTERS.some(x => x.id === quick)) state.quick = quick;
   const view = p.get("view");
   if (view === "list" || view === "card") state.view = view;
-  document.getElementById("btnList").classList.toggle("active", state.view === "list");
-  document.getElementById("btnCard").classList.toggle("active", state.view === "card");
+  updateViewControl();
   const size = p.get("size");
   if (size !== null && PAGE_SIZES.includes(Number(size))) {
     state.pageSize = Number(size);
@@ -1703,6 +1751,7 @@ function updateSortArrows() {
   });
 }
 function renderItems() {
+  updateFilterFieldHighlights();
   const size = state.pageSize;
   const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / size));
@@ -1779,8 +1828,7 @@ function resetFilters() {
 }
 function setView(view) {
   state.view = view;
-  document.getElementById("btnList").classList.toggle("active", view === "list");
-  document.getElementById("btnCard").classList.toggle("active", view === "card");
+  updateViewControl();
   renderItems();
 }
 
@@ -1849,6 +1897,7 @@ function initEvents() {
   const qFull = document.getElementById("qFull");
   let qTimer = null;
   qFull.addEventListener("input", () => {
+    updateFilterFieldHighlights();
     clearTimeout(qTimer);
     qTimer = setTimeout(() => { state.q = qFull.value; applyItemFilters(true); renderItems(); }, 120);
   });
@@ -1898,8 +1947,7 @@ function initEvents() {
   qDrop.addEventListener("input", () => { state.drop = qDrop.value; applyItemFilters(true); renderItems(); });
   document.getElementById("btnReset").addEventListener("click", resetFilters);
   document.getElementById("pageSize").addEventListener("change", e => { state.pageSize = Number(e.target.value); state.page = 1; renderItems(); });
-  document.getElementById("btnList").addEventListener("click", () => setView("list"));
-  document.getElementById("btnCard").addEventListener("click", () => setView("card"));
+  document.getElementById("viewSwitch").addEventListener("click", () => setView(state.view === "list" ? "card" : "list"));
   document.getElementById("devToggle").addEventListener("change", e => setDevMode(e.target.checked, true));
 
   // Limit legend
